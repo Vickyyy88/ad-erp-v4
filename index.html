@@ -197,7 +197,7 @@
 <body>
 <div id="app">
       <div v-if="importing||orderImporting||maintImporting" style="position:fixed;inset:0;background:rgba(255,255,255,.68);z-index:2600;display:flex;align-items:center;justify-content:center;font-size:16px;color:#2563eb;font-weight:700">正在保存导入数据，请等待完成提示后再刷新或关闭页面…</div>
-      <div v-if="computing" style="position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:2500;display:flex;align-items:center;justify-content:center;font-size:15px;color:#2563eb;font-weight:600;pointer-events:none">正在计算统计数据，请稍候…（数据量越大耗时越长，期间页面可正常操作）</div>
+      <div v-if="computing&&session" style="position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:2500;display:flex;align-items:center;justify-content:center;font-size:15px;color:#2563eb;font-weight:600;pointer-events:none">正在计算统计数据，请稍候…（数据量越大耗时越长，期间页面可正常操作）</div>
       <div v-if="cloudSyncMsg" style="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#2563eb;color:#fff;padding:8px 20px;border-radius:8px;z-index:2600;font-size:13px;box-shadow:0 2px 12px rgba(0,0,0,.2)">{{cloudSyncMsg}}</div>
   
   <!-- 登录 -->
@@ -219,7 +219,7 @@
   <!-- 主布局 -->
   <div v-else class="layout">
     <div class="sidebar">
-      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v6.0.4</span></div>
+      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v6.0.5</span></div>
       <div class="menu">
         <div v-for="g in menus" :key="g.key" class="menu-group" :class="{open: openGroups[g.key] !== false}">
           <div class="menu-group-title" @click="openGroups[g.key] = openGroups[g.key] === false"><span class="dot"></span>{{g.name}}<span class="arrow">▶</span></div>
@@ -330,7 +330,7 @@
         <div class="sync-strip"><span class="grow"><b>本机保存 ≠ 云端发布。</b>导入先保存当前浏览器；管理员发布成功后，其他电脑才能下载同一版本。可在此手动检查，失败不会覆盖本机数据。</span><el-tag effect="plain">{{pubStatus}}</el-tag><span>云端版本：{{fmtCloudV(cloudDataV)}}</span><el-button size="small" :loading="syncingCloud" @click="repoPull(true)">检查云端更新</el-button></div>
         <div class="kpi-row"><div class="kpi-card" v-for="m in [{k:'imp',n:'Imp'},{k:'clicks',n:'Click'},{k:'cost',n:'Spend（原币）'},{k:'orders',n:'Order'},{k:'sales',n:'Sale（原币）'}]" :key="m.k"><div class="label">{{importType==='product'?'推广商品':'搜索词'}}累计{{m.n}}</div><div class="value">{{fmtN(importSummary[importType][m.k])}}</div></div></div>
         <div class="card"><h3>当前数据（{{importType==='product'?'推广商品':'搜索词'}}）</h3><el-alert type="info" :closable="false" show-icon title="本页只显示当前报告类型；Spend 和 Sale 保留原表原币，不在导入页换算。分析页再按所选显示币种换算。" style="margin-bottom:10px"></el-alert><el-table :data="[{name:importType==='product'?'推广商品':'搜索词',...importSummary[importType]}]" size="small" border><el-table-column prop="name" label="数据类型" width="120"></el-table-column><el-table-column prop="n" label="行数" align="right"></el-table-column><el-table-column label="Imp" align="right"><template #default="s">{{fmtN(s.row.imp)}}</template></el-table-column><el-table-column label="Click" align="right"><template #default="s">{{fmtN(s.row.clicks)}}</template></el-table-column><el-table-column label="Spend（原币）" align="right"><template #default="s">{{fmtN(s.row.cost)}}</template></el-table-column><el-table-column label="Order" align="right"><template #default="s">{{fmtN(s.row.orders)}}</template></el-table-column><el-table-column label="Sale（原币）" align="right"><template #default="s">{{fmtN(s.row.sales)}}</template></el-table-column></el-table></div>
-        <div class="card" v-if="importBatches.length"><h3>广告导入记录（刷新后保留，最近50次）</h3><el-table :data="importBatches" size="small" border max-height="300"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column label="类型" width="95"><template #default="b">{{b.row.type==='product'?'推广商品':'搜索词'}}</template></el-table-column><el-table-column label="文件名" min-width="260" show-overflow-tooltip><template #default="b">{{(b.row.names||[]).join('、')||'—'}}</template></el-table-column><el-table-column prop="files" label="有效文件" width="90" align="right"></el-table-column><el-table-column prop="rows" label="导入行数" width="105" align="right"></el-table-column><el-table-column prop="skippedEmpty" label="空文件跳过" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status||'旧版历史记录'}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportAdBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="adImportHistory.length"><h3>{{importType==='product'?'推广商品':'搜索词'}}导入记录（刷新后保留，最近30次）</h3><el-table :data="adImportHistory" size="small" border max-height="300"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column label="文件名" min-width="280" show-overflow-tooltip><template #default="b">{{(b.row.names||[]).join('、')||'—'}}</template></el-table-column><el-table-column prop="files" label="有效文件" width="90" align="right"></el-table-column><el-table-column prop="rows" label="导入行数" width="105" align="right"></el-table-column><el-table-column prop="skippedEmpty" label="空文件跳过" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status||'旧版历史记录'}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportAdBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
         <div class="card" v-if="importReport.length"><h3>本次{{importReportType==='product'?'推广商品':'搜索词'}}文件对账</h3><el-table :data="importReport" size="small" border max-height="320"><el-table-column prop="name" label="文件名" min-width="230"></el-table-column><el-table-column prop="status" label="状态" width="120"><template #default="s"><el-tag :type="s.row.skippedEmpty?'info':'success'" effect="plain">{{s.row.status}}</el-tag></template></el-table-column><el-table-column prop="date" label="数据日期" width="105"></el-table-column><el-table-column prop="n" label="行数" width="85" align="right"></el-table-column><el-table-column label="Imp" align="right"><template #default="s">{{fmtN(s.row.imp)}}</template></el-table-column><el-table-column label="Click" align="right"><template #default="s">{{fmtN(s.row.clicks)}}</template></el-table-column><el-table-column label="Spend（原币）" align="right"><template #default="s">{{fmtN(s.row.cost)}}</template></el-table-column><el-table-column label="Order" align="right"><template #default="s">{{fmtN(s.row.orders)}}</template></el-table-column><el-table-column label="Sale（原币）" align="right"><template #default="s">{{fmtN(s.row.sales)}}</template></el-table-column></el-table></div>
         <div class="card"><h3>单日核对与区间删除</h3><div class="toolbar"><el-date-picker v-model="checkDate" type="date" value-format="x" placeholder="选择日期"></el-date-picker><template v-if="checkRes"><el-tag>行数 {{fmtN(checkRes.n)}}</el-tag><el-tag>Imp {{fmtN(checkRes.imp)}}</el-tag><el-tag>Click {{fmtN(checkRes.clicks)}}</el-tag><el-tag>Spend {{fmtN(checkRes.cost)}}</el-tag><el-tag>Order {{fmtN(checkRes.orders)}}</el-tag><el-tag>Sale {{fmtN(checkRes.sales)}}</el-tag></template></div><div class="toolbar"><el-date-picker v-model="delRange" type="daterange" value-format="x" start-placeholder="开始" end-placeholder="结束"></el-date-picker><el-button type="danger" plain @click="delRowsRange">删除本类型该区间数据</el-button></div></div>
       </template>
@@ -447,7 +447,7 @@
       </template>
 
       <!-- ========== 店铺维护 ========== -->
-        <div class="card" v-if="maintHistory('spu-master').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('spu-master')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='spu-master'&&maintHistory('spu-master').length"><h3>SPU维护导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('spu-master')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='store-maint'">
         <div class="page-title">店铺维护</div>
@@ -482,7 +482,7 @@
       </template>
 
       <!-- ========== SKU映射 ========== -->
-        <div class="card" v-if="maintHistory('store').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('store')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='store-maint'&&maintHistory('store').length"><h3>店铺维护导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('store')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='sku-map'">
         <div class="page-title">平台SKU映射</div>
@@ -507,7 +507,7 @@
       </template>
 
       <!-- ========== 产品资料 ========== -->
-        <div class="card" v-if="maintHistory('sku').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('sku')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='sku-map'&&maintHistory('sku').length"><h3>平台SKU映射导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('sku')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='prod'">
         <div class="page-title">SKU维护</div>
@@ -541,7 +541,7 @@
       </template>
 
       <!-- ========== 预警中心 ========== -->
-        <div class="card" v-if="maintHistory('prod').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('prod')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='prod'&&maintHistory('prod').length"><h3>SKU维护导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('prod')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='alert'||page.startsWith('analysis-')">
         <div class="page-title">{{PAGE_NAMES[page]||'广告分析'}}</div>
@@ -867,7 +867,7 @@
       </template>
 
       <!-- ========== 超尺寸SKU ========== -->
-        <div class="card" v-if="maintHistory('wh-map').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('wh-map')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='wh-map'&&maintHistory('wh-map').length"><h3>仓库对应导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('wh-map')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='oversize'">
         <div class="page-title">超尺寸SKU</div>
@@ -911,7 +911,7 @@
       </template>
 
       <!-- ========== SKU限价 ========== -->
-        <div class="card" v-if="maintHistory('oversize').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('oversize')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='oversize'&&maintHistory('oversize').length"><h3>超尺寸SKU导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('oversize')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='pricelimit'">
         <div class="page-title">SKU限价</div>
@@ -951,7 +951,7 @@
       </template>
 
       <!-- ========== 库存明细导入 ========== -->
-        <div class="card" v-if="maintHistory('pricelimit').length"><h3>导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('pricelimit')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
+        <div class="card" v-if="page==='pricelimit'&&maintHistory('pricelimit').length"><h3>SKU限价导入记录（刷新后保留，最近30次）</h3><el-table :data="maintHistory('pricelimit')" size="small" border max-height="280"><el-table-column label="导入时间" width="175"><template #default="b">{{fmtCloudV(b.row.at)}}</template></el-table-column><el-table-column prop="name" label="文件名／来源" min-width="240" show-overflow-tooltip></el-table-column><el-table-column prop="rows" label="读取行数" width="105" align="right"></el-table-column><el-table-column prop="status" label="保存状态" width="170"><template #default="b"><el-tag size="small" type="success" effect="plain">{{b.row.status}}</el-tag></template></el-table-column><el-table-column label="操作" width="130" fixed="right"><template #default="b"><el-button size="small" type="primary" plain @click="exportMaintBatch(b.row)">导出源数据</el-button></template></el-table-column></el-table></div>
 
       <template v-if="page==='inv-import'">
         <div class="page-title">库存明细</div>
@@ -1459,9 +1459,9 @@
       <template v-if="page==='guide'">
         <div class="page-title">使用指南</div>
         <div class="card guide">
-          <h4>v6.0.4 功能快速入口</h4>
+          <h4>v6.0.5 功能快速入口</h4>
           <ol>
-            <li><b>保存与导入记录</b>：大批量维护数据先转为可克隆数据，再写入本机数据库并读回核对；失败会明确报错，不生成假成功历史。广告、订单和全部维护页的导入记录右侧均可导出当次源数据快照；旧版无快照记录会明确提示。参数与维护资料有未发布修改时，云端旧配置不会覆盖。</li>
+            <li><b>保存与导入记录</b>：大批量维护数据先转为可克隆数据，再写入本机数据库并读回核对；失败会明确报错，不生成假成功历史。每页只显示本模块最近30次导入记录，SPU维护、SKU维护、平台SKU映射、店铺、仓库、超尺寸、限价互不串页；推广商品与搜索词分别记录、分别导出，订单只显示订单记录。旧版无快照记录会明确提示，参数与维护资料有未发布修改时云端旧配置不会覆盖。</li>
             <li><b>两类原表</b>：只导入推广商品和搜索词；关键词分析直接按搜索词报告的“投放”列汇总，无需单独导入关键词报告。总览、大盘、SPU、SKU、ASIN、活动只使用推广商品；关键词、搜索词只使用搜索词。</li>
             <li><b>Imp 差异</b>：推广商品记录广告商品整体 Imp，搜索词通常需要客户产生搜索和点击后才出现，因此两类报告的 Imp、Click 和 Sale 允许不同，不做强行对齐。</li>
             <li><b>连续下钻</b>：SPU → SKU → ASIN → 广告活动 → 关键词 → 搜索词；前四层使用推广商品，选定活动后切换搜索词报告。SKU、ASIN和活动页可从自身层级继续向下，每层都可返回并查看原始行。</li>
@@ -1471,10 +1471,10 @@
             <li><b>活动状态</b>：所选日期内先取每个ASIN／Listing的最新记录，任一ASIN启用则活动启用；原始明细仍保留各ASIN自己的状态。</li>
             <li><b>预警</b>：主表与下钻均先显示“预警”再显示“累计预警”；累计预警把本期与对比期五项基础指标分别相加后复用同一参数。</li>
             <li><b>图表</b>：广告与库存图表支持多指标、独立纵轴、混合／柱形／折线；对比曲线默认关闭，需要时手动开启。超过62天按周汇总，每周为周五至周四，横轴显示周五起始日。</li>
-            <li><b>性能</b>：导入不设置行数上限，采用分片处理、日期索引和区间聚合缓存；数据量越大仍可能需要更长等待时间。</li>
+            <li><b>性能</b>：导入不设置行数上限，采用分片处理、日期索引和区间聚合缓存；登录前不执行全站统计或下载完整业务包，登录后按需计算；SPU、SKU和平台SKU关联使用索引查询，避免多级重复扫描。数据量越大仍可能需要更长等待时间。</li>
             <li><b>海量数据边界</b>：单文件浏览器版不能直接承诺承载上亿条数据；该规模需要服务端数据库、分片存储、分页查询、预聚合和后台任务。</li>
           </ol>
-          <h4>v6.0.4 订单、售后、目标与备货</h4>
+          <h4>v6.0.5 订单、售后、目标与备货</h4>
           <ol>
             <li><b>广告总览对账</b>：Imp、Click、Spend、Order、Sale 及全部比率汇总所选日期内全部推广商品记录；只有上架、已投放、异常覆盖等使用平台SKU映射，不再因未映射漏掉广告原始指标。</li>
             <li><b>订单导入</b>：文件名不限，以付款时间为统计日期并保留订单行；追加／同键覆盖或清空全新导入。平台状态为 CANCELLED／CANCEL／取消的记录只展示，不计入任何销售统计。</li>
@@ -1635,6 +1635,7 @@ const app = createApp({
 
     const rows = shallowRef([]), kwRows = shallowRef([]), searchRows = shallowRef([]);
     const importType=ref('product'), importReport=ref([]), importReportType=ref('product'), importBatches=ref(LS.get('erp4_import_batches',[]));
+    const adImportHistory=computed(()=>importBatches.value.filter(b=>(b.type||'product')===importType.value).slice(0,30));
     let _savedP = LS.get('erp4_params', null);
     const P = reactive(Object.assign({}, DEFAULT_P, (_savedP && _savedP.week) ? _savedP.week : (_savedP || {})));
     P.cw=Object.assign({},DEFAULT_P.cw,P.cw||{}); P.cw.K=Object.assign({},DEFAULT_P.cw.K,P.cw.K||{}); P.cw.N=Object.assign({},DEFAULT_P.cw.N,P.cw.N||{});
@@ -2153,7 +2154,8 @@ const app = createApp({
       const list=Array.isArray(sourceRows)?sourceRows:[];if(!list.length)throw new Error('没有有效导入行，未生成成功记录');
       const id=newBatchId('maint'),at=Date.now();await idb.set('importBatch_'+id,{schema:'erp4-import-batch-v1',kind:'maintenance',type,name:name||'直接粘贴',at,rows:list});
       const rec={id,at,type,name:name||'直接粘贴',rows:list.length,readRows:+readRows||list.length,status:'已保存并读回确认'};
-      const previous=maintBatches.value;maintBatches.value=[rec,...previous].slice(0,100);await persistLocalKey('erp4_maint_batches',maintBatches.value);await pruneBatchSnapshots(previous.slice(99));return rec;
+      const previous=maintBatches.value,all=[rec,...previous],types=Object.keys(MAINT_EXPORT_DEFS),kept=types.flatMap(t=>all.filter(b=>b.type===t).slice(0,30)).sort((a,b)=>(+b.at||0)-(+a.at||0)),removed=previous.filter(b=>!kept.includes(b));
+      maintBatches.value=kept;await persistLocalKey('erp4_maint_batches',maintBatches.value);await pruneBatchSnapshots(removed);return rec;
     }
     const MAINT_EXPORT_DEFS={
       'spu-master':{label:'SPU维护',heads:['站点','一级分类','二级分类','三级分类','SPU','产品状态','产品类型','状态'],keys:['site','cat1','cat2','cat3','spu','pstatus','ptype','status']},
@@ -2175,7 +2177,9 @@ const app = createApp({
     }
     async function recordAdBatch(meta,sourceRows){
       const id=newBatchId('ad'),at=Date.now(),list=Array.isArray(sourceRows)?sourceRows:[];await idb.set('importBatch_'+id,{schema:'erp4-import-batch-v1',kind:'ad',at,...meta,rows:list});
-      const rec={id,at,...meta,status:'已保存并读回确认'},previous=importBatches.value;importBatches.value=[rec,...previous].slice(0,50);await persistLocalKey('erp4_import_batches',importBatches.value);await pruneBatchSnapshots(previous.slice(49));return rec;
+      const rec={id,at,...meta,status:'已保存并读回确认'},previous=importBatches.value,all=[rec,...previous];
+      const kept=['product','search'].flatMap(type=>all.filter(b=>(b.type||'product')===type).slice(0,30)).sort((a,b)=>(+b.at||0)-(+a.at||0)),removed=previous.filter(b=>!kept.includes(b));
+      importBatches.value=kept;await persistLocalKey('erp4_import_batches',importBatches.value);await pruneBatchSnapshots(removed);return rec;
     }
     async function exportAdBatch(b){
       let rows=null,legacy=false;if(b.id){const pack=await idb.get('importBatch_'+b.id);if(pack&&Array.isArray(pack.rows))rows=pack.rows;}
@@ -2364,7 +2368,7 @@ const app = createApp({
     // 统一上架产品索引：平台SKU映射提供店铺关系，SKU/SPU维护补充资料，广告与订单只补充已观察到的ASIN关系。
     // 该索引不随日期、筛选或分页重建；主表和下钻共用，避免补零时反复扫描维护表。
     const listingIndex=computed(()=>{
-      const stores=new Set(),entities=new Map(),prodMeta=new Map();
+      const stores=new Set(),entities=new Map(),prodMeta=new Map(),entitySkuSet=new Set(),entitySpuSet=new Set();
       const addStore=v=>{const st=String(v||'').trim();if(st)stores.add(st);};
       for(const x of storeRows.value)addStore(x.store);
       for(const x of skuMapRows.value)addStore(x.store);
@@ -2377,6 +2381,7 @@ const app = createApp({
         if(!store||(!spu&&!sku))return;
         const key=[store,spu,sku,asin,platformSku].join('|');
         if(!entities.has(key))entities.set(key,{store,spu,sku,asin,platformSku});
+        if(sku)entitySkuSet.add(sku);if(spu)entitySpuSet.add(spu);
         return entities.get(key);
       };
       const fallbackStores=()=>stores.size?[...stores]:['（未分配店铺）'];
@@ -2390,13 +2395,10 @@ const app = createApp({
       for(const r of orderRows.value)ensure(r.store,r.spu,r.sku,r.asin,r.platformSku);
       for(const p of prodRows.value){
         const sku=canonId(p.sku),spu=canonId(p.spu||spuOf(sku));if(!sku&&!spu)continue;
-        let linked=false;for(const e of entities.values())if(e.sku===sku){linked=true;break;}
-        if(!linked)ensure('（未分配店铺）',spu,sku,'','');
+        if(!entitySkuSet.has(sku))ensure('（未分配店铺）',spu,sku,'','');
       }
       for(const m of spuMasterRows.value){
-        const spu=canonId(m.spu);if(!spu)continue;let linked=false;
-        for(const e of entities.values())if(e.spu===spu){linked=true;break;}
-        if(linked)continue;
+        const spu=canonId(m.spu);if(!spu||entitySpuSet.has(spu))continue;
         const site=normSite(m.site),targets=[...stores].filter(st=>!site||normSite(siteOfStore(st))===site);
         for(const st of (targets.length?targets:(site?[]:['（未分配店铺）'])))ensure(st,spu,'','','');
         if(!targets.length&&site)ensure('（未分配店铺）',spu,'','','');
@@ -2985,7 +2987,7 @@ const app = createApp({
       saveActions(); finishKpi(); batchVisible.value=false;
       ElementPlus.ElMessage.success('已批量处理 '+list.length+' 行');
     }
-    async function refreshAll(){ await computeAll(); }
+    async function refreshAll(){if(!session.value){computing.value=false;return false;}await computeAll();return true;}
     watch(alertDim, ()=>{ fSpu.value=[];fSku.value=[];fAsin.value=[];qText.value=[];fPstatus.value=[];fPtype.value=[];fKeyOnly.value=false; alertRows.value = AGG[alertDim.value]||[]; scheduleDimChart(); });
     watch(cmpMode, ()=>{ localStorage.setItem('erp4_cmp',cmpMode.value); refreshAll(); });
     // 换账号登录时按新账号的权限重算（首次启动由 onMounted 负责，这里跳过空数据）
@@ -3326,16 +3328,23 @@ const app = createApp({
     }
     async function ghGetManifest(){return normalizeManifest(await fetchJsonLive('manifest.json'));}
     // 登录专用：不依赖 manifest，直接读取线上账号；手动只上传 users.json 也能登录
-    async function syncUsersOnly(){
-      try{
-        const o=await fetchJsonLive('users.json');
-        if(!o || !Array.isArray(o.users) || !o.users.length){ accountCloudOk.value=false; return false; }
-        const rv=Number(o.v)||0,seen=Number(LS.get('erp4_users_cloud_v',0))||0,edit=Number(LS.get('erp4_users_edit_v',0))||0;
-        if(edit>seen&&rv<=seen){accountCloudOk.value=true;accountCloudN.value=users.value.length;return true;}
-        users.value=o.users.map(u=>Object.assign({scope:'self',viewOwners:[]},u));
-        LS.set('erp4_users',users.value); LS.set('erp4_users_cloud_v',rv);LS.set('erp4_repo_users_v',rv);accountCloudOk.value=true; accountCloudN.value=users.value.length;
-        return true;
-      }catch(e){ accountCloudOk.value=false; return false; }
+    let usersSyncPromise=null,lastUsersSyncAt=0;
+    async function syncUsersOnly(force=false){
+      if(!force&&usersSyncPromise)return usersSyncPromise;
+      if(!force&&Date.now()-lastUsersSyncAt<15000)return accountCloudOk.value;
+      usersSyncPromise=(async()=>{
+        try{
+          const o=await fetchJsonLive('users.json');
+          if(!o || !Array.isArray(o.users) || !o.users.length){ accountCloudOk.value=false; return false; }
+          const rv=Number(o.v)||0,seen=Number(LS.get('erp4_users_cloud_v',0))||0,edit=Number(LS.get('erp4_users_edit_v',0))||0;
+          if(edit>seen&&rv<=seen){accountCloudOk.value=true;accountCloudN.value=users.value.length;return true;}
+          users.value=o.users.map(u=>Object.assign({scope:'self',viewOwners:[]},u));
+          LS.set('erp4_users',users.value); LS.set('erp4_users_cloud_v',rv);LS.set('erp4_repo_users_v',rv);accountCloudOk.value=true; accountCloudN.value=users.value.length;
+          return true;
+        }catch(e){ accountCloudOk.value=false; return false; }
+        finally{lastUsersSyncAt=Date.now();usersSyncPromise=null;}
+      })();
+      return usersSyncPromise;
     }
     // ---- 广告数据 编码/解码（字典压缩 + gzip）----
     function encodeRows(){
@@ -3554,12 +3563,12 @@ const app = createApp({
       try{
         // 每次登录都主动核查线上账号；首次未找到时再确认一次，避免CDN旧缓存或首次下载尚未完成
         let cloudOk=await syncUsersOnly(),u=users.value.find(x=>x.name===uname);
-        if(!u){await new Promise(resolve=>setTimeout(resolve,500));cloudOk=await syncUsersOnly();u=users.value.find(x=>x.name===uname);}
+        if(!u){await new Promise(resolve=>setTimeout(resolve,500));cloudOk=await syncUsersOnly(true);u=users.value.find(x=>x.name===uname);}
         if(!u) loginHint.value=cloudOk
           ? '云端账号中暂未找到该账号。请管理员在「账号管理」确认后点击「发布账号到云端」。'
           : '暂时无法读取云端账号，请检查网络后重试；首次使用请联系管理员确认账号已发布。';
         else if(u.pass!==await hashOf(upass)) loginHint.value='密码不正确，请重新输入。';
-        else { loginHint.value=''; session.value={name:u.name,role:u.role}; sessionStorage.setItem('erp4_session',JSON.stringify(session.value));pageTabs.value=pageTabs.value.filter(allowedPage);if(!pageTabs.value.length)pageTabs.value=['dash'];page.value='dash'; }
+        else { loginHint.value=''; session.value={name:u.name,role:u.role}; sessionStorage.setItem('erp4_session',JSON.stringify(session.value));pageTabs.value=pageTabs.value.filter(allowedPage);if(!pageTabs.value.length)pageTabs.value=['dash'];page.value='dash';repoPull(); }
       }catch(e){ loginHint.value='账号同步暂时未完成，请稍后重试。'; }
       loginLoading.value=false;
     }
@@ -4025,12 +4034,12 @@ const app = createApp({
       window.addEventListener('beforeunload',e=>{if(importing.value||orderImporting.value||maintImporting.value||LS_PENDING.length){e.preventDefault();e.returnValue='导入数据仍在保存，请等待完成后再刷新或关闭';}});
       window.addEventListener('resize',()=>Object.values(CH).forEach(c=>c&&c.resize()));
       await syncUsersOnly();
-      await repoPull();
-      window.addEventListener('focus',()=>repoPull());window.setInterval(()=>repoPull(),60000);
+      if(session.value)await repoPull();
+      window.addEventListener('focus',()=>{if(session.value)repoPull();});window.setInterval(()=>{if(session.value)repoPull();},60000);
       await ensureInvLoaded();
       if(page.value==='stock-sku'||page.value==='stock-spu'||page.value==='stock-dash')await ensureStockInvLoaded();
       targetRows.value=targetRows.value.map(migrateGoalTarget);LS.set('erp4_goal_targets',targetRows.value);
-      refreshAll();
+      if(session.value)await refreshAll();
     });
     watch(page,(p,old)=>{if(!allowedPage(p)){page.value='dash';return;}if(p.startsWith('analysis-'))alertDim.value=p.slice(9);if(!pageTabs.value.includes(p))pageTabs.value.push(p);if(p==='dash')nextTick(drawCharts);if(p==='alert'||p.startsWith('analysis-'))nextTick(drawDimChart);if(p==='keyword'||p==='search')scheduleTermChart();
       if(p==='inv-dash'||p==='inv-query'||p==='inv-alert'){ ensureInvLoaded(); }
@@ -4073,7 +4082,7 @@ const app = createApp({
       invQ,invQ2,invPg,INV_COLS,invColOn,invToggleCol,invSafeLevelOpts,onInvSafeLevelsChange,onInvSafeInvertChange,invCatOpts1,invCatOpts2,invCatOpts3,invPtypeOpts,invOwnerOpts,invStoreOpts,invCatOpts2d,invQueryRows,invQueryPaged,invQueryTotals,invQuerySummary,exportInvQuery,invAlertRowsQ,invAlertSummaryQ,setInvQ2,invCountryRowsDisp,invCatRowsDisp,invTeamRowsDisp,invSumClass,
       invAlertType,invAlertCountry,invAlertQ,INV_ALERT_TYPES,invAlertRows,invAlertFiltered,invAlertSummary,exportInvAlerts,
       invDashCountry,invDashPtype,invDashCat1,invDashCat2,invTeamDim,invCountryAgg,invPrevCountryAgg,invCatAgg,invPrevCatAgg,invTeamAgg,invKpiCards,INV_CHART_METRICS,invChartSel,invChartType,saveInvChart,drawInvCharts,invDetailText,invNamedField,dashTrendSel,dashTrendType,saveDashTrendSel,dimChartType,saveDimChartType,
-      pageTabs,PAGE_NAMES,openPage,closeTab,importType,importBatches,maintHistory,exportMaintBatch,exportAdBatch,importSummary,importReport,importReportType,METRICS,TERM_METRICS,CORE_METRICS,CORE_CHART_METRICS,fmtMetric,dynamicSummary,kwRows,searchRows,termF,termScopeRows,termScopeEmpty,termRows,termPaged,termTotal,termDisplayTotal,termPg,termCols,termMetrics,termChartType,termSiteOpts,termOwnerOpts,termOptions,termSummary,resetTermFilter,showAllTerms,exportTerm,openKeywordDrill,kwDrillVisible,kwDrillBase,kwDrillRows,
+      pageTabs,PAGE_NAMES,openPage,closeTab,importType,importBatches,adImportHistory,maintHistory,exportMaintBatch,exportAdBatch,importSummary,importReport,importReportType,METRICS,TERM_METRICS,CORE_METRICS,CORE_CHART_METRICS,fmtMetric,dynamicSummary,kwRows,searchRows,termF,termScopeRows,termScopeEmpty,termRows,termPaged,termTotal,termDisplayTotal,termPg,termCols,termMetrics,termChartType,termSiteOpts,termOwnerOpts,termOptions,termSummary,resetTermFilter,showAllTerms,exportTerm,openKeywordDrill,kwDrillVisible,kwDrillBase,kwDrillRows,
       bigRowsV5,bigCols,bigSummary,exportBig,fCwOnly,hasAlert,
       orderRows,orderImporting,orderImportReport,orderImportMode,orderBatches,orderP,orderRange,orderDetailRange,orderCurDs,orderPrevDs,orderYoyDs,orderCurRows,orderPrevRows,orderF,orderDetailF,orderAnalysisF,orderSpuText,orderSkuText,orderAsinText,resetOrderAnalysis,orderDisplayCurrency,orderCurrencyOptions,orderDashDim,orderCmpMode,orderPg,orderSort,orderDetailSort,orderAnalysisSortChange,orderChartSel,orderChartType,orderShowPrev,ORDER_METRICS,ORDER_PARAM_FIELDS,orderCurSum,orderPrevSum,orderImportSummary,orderDashRows,orderAnalysisRows,orderAnalysisPaged,orderAnalysisPg,orderAnalysisTotal,orderAnalysisSummary,orderDashPanels,orderDetailRows,orderDetailPaged,orderOptions,orderDrill,orderDrillChild,orderDrillRows,orderDrillTitle,orderMovement,orderRangeChanged,orderDetailRangeChanged,autoOrderRanges,onOrderFiles,clearOrders,saveOrderParams,resetOrderDetail,exportOrderBatch,exportOrderDetails,exportOrderAnalysis,orderMetricText,orderMoneyText,orderSalesUsd,orderEstimatedProfit,orderRowProfit,orderRowDisplay,orderRowMoney,orderViewValue,orderViewChg,orderProductMeta,chg,openOrderDrill,orderDrillNext,orderDrillBack,drawOrderChart,
       recoveryPkg,recoveryPreview,recoveryMode,recoveryLoading,recoveryApplying,recoveryBacking,recoveryMessage,loadOldCloudRecovery,downloadOldExportScript,backupCurrentData,onRecoveryFile,applyRecovery,
