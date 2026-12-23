@@ -219,7 +219,7 @@
   <!-- 主布局 -->
   <div v-else class="layout">
     <div class="sidebar">
-      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v6.0.5</span></div>
+      <div class="logo">亚马逊<span>ERP</span><span style="font-size:10px;margin-left:6px;color:#7db4ff">v6.0.6</span></div>
       <div class="menu">
         <div v-for="g in menus" :key="g.key" class="menu-group" :class="{open: openGroups[g.key] !== false}">
           <div class="menu-group-title" @click="openGroups[g.key] = openGroups[g.key] === false"><span class="dot"></span>{{g.name}}<span class="arrow">▶</span></div>
@@ -343,9 +343,9 @@
         <div class="toolbar"><el-date-picker v-model="range" type="daterange" value-format="x" start-placeholder="开始" end-placeholder="结束" @change="refreshAll" style="width:255px"></el-date-picker><el-radio-group v-model="cmpMode" size="small"><el-radio-button value="hb">环比</el-radio-button><el-radio-button value="tb">同比</el-radio-button></el-radio-group><el-select v-model="adCurrency" aria-label="广告显示币种" style="width:132px"><el-option v-for="c in adCurrencyOptions" :key="c.code" :value="c.code" :label="c.label"></el-option></el-select><el-select v-model="termF.owner" placeholder="销售员／运营" clearable filterable style="width:140px" class="biz-multi" multiple collapse-tags collapse-tags-tooltip :max-collapse-tags="1"><el-option v-for="v in termOwnerOpts" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.site" placeholder="站点" clearable filterable style="width:115px" class="biz-multi" multiple collapse-tags collapse-tags-tooltip :max-collapse-tags="1"><el-option v-for="v in termSiteOpts" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.store" placeholder="店铺" clearable filterable style="width:125px" class="biz-multi" multiple collapse-tags collapse-tags-tooltip :max-collapse-tags="1"><el-option v-for="v in termOptions('store')" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.camp" placeholder="广告活动" clearable filterable style="width:180px" class="biz-multi" multiple collapse-tags collapse-tags-tooltip :max-collapse-tags="1"><el-option v-for="v in termOptions('camp')" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.group" placeholder="广告组" clearable filterable style="width:160px" class="biz-multi" multiple collapse-tags collapse-tags-tooltip :max-collapse-tags="1"><el-option v-for="v in termOptions('group')" :key="v" :value="v" :label="v"></el-option></el-select><el-select v-model="termF.match" placeholder="匹配方式" clearable filterable style="width:140px" class="biz-multi" multiple collapse-tags collapse-tags-tooltip :max-collapse-tags="1"><el-option v-for="v in termOptions('match')" :key="v" :value="v" :label="v"></el-option></el-select><el-input v-model="termF.keyword" placeholder="关键词（多个可用空格）" clearable style="width:160px"></el-input><el-input v-if="page==='search'" v-model="termF.search" placeholder="搜索词" clearable style="width:150px"></el-input><el-button @click="resetTermFilter">重置</el-button><el-button type="primary" plain @click="exportTerm">导出Excel</el-button><el-popover width="210" trigger="click"><template #reference><el-button>自定义列</el-button></template><el-checkbox-group v-model="termCols"><el-checkbox v-for="m in CORE_METRICS" :key="m.k" :value="m.k" style="display:flex">{{m.label}}</el-checkbox></el-checkbox-group></el-popover></div>
         <div class="kpi-row"><div class="kpi-card"><div class="label">{{page==='keyword'?'关键词':'搜索词'}}行数</div><div class="value">{{fmtN(termDisplayTotal.n)}}</div></div><div class="kpi-card"><div class="label">Imp</div><div class="value">{{fmtN(termDisplayTotal.imp)}}</div></div><div class="kpi-card"><div class="label">Click</div><div class="value">{{fmtN(termDisplayTotal.clicks)}}</div></div><div class="kpi-card"><div class="label">Ctr</div><div class="value">{{pct(termDisplayTotal.ctr)}}</div></div><div class="kpi-card"><div class="label">Spend（{{adCurrency}}）</div><div class="value">{{adMoney(termDisplayTotal.cost)}}</div></div><div class="kpi-card"><div class="label">CPC（{{adCurrency}}）</div><div class="value">{{termDisplayTotal.cpc?adMoney(termDisplayTotal.cpc):'—'}}</div></div><div class="kpi-card"><div class="label">Order</div><div class="value">{{fmtN(termDisplayTotal.orders)}}</div></div><div class="kpi-card"><div class="label">Cvr</div><div class="value">{{pct(termDisplayTotal.cvr)}}</div></div><div class="kpi-card"><div class="label">Sale（{{adCurrency}}）</div><div class="value">{{adMoney(termDisplayTotal.sales)}}</div></div><div class="kpi-card"><div class="label">CPA（{{adCurrency}}）</div><div class="value">{{termDisplayTotal.cpa?adMoney(termDisplayTotal.cpa):'—'}}</div></div><div class="kpi-card"><div class="label">ACOS</div><div class="value">{{pct(termDisplayTotal.acos)}}</div></div><div class="kpi-card"><div class="label">ROAS</div><div class="value">{{termDisplayTotal.roas?termDisplayTotal.roas.toFixed(2):'—'}}</div></div><div class="kpi-card"><div class="label">TACoS</div><div class="value">{{termDisplayTotal.orderSales>0?pct(termDisplayTotal.adCostRate):'—'}}</div></div><div class="kpi-card"><div class="label">Ad Order Share</div><div class="value">{{termDisplayTotal.totalOrders>0?pct(termDisplayTotal.adOrderShare):'—'}}</div></div></div>
         <div class="card"><div class="toolbar"><b>趋势图</b><el-select v-model="termMetrics" multiple filterable collapse-tags collapse-tags-tooltip :max-collapse-tags="1" clearable placeholder="选择指标" class="metric-select"><el-option v-for="m in CHART_METRICS" :key="m.k" :value="m.k" :label="metricLabel(m)"></el-option></el-select><el-checkbox v-model="chartShowPrev[termType]" @change="drawTermChart">显示对比曲线</el-checkbox><el-radio-group v-model="termChartType" size="small" @change="drawTermChart"><el-radio-button value="mix">混合</el-radio-button><el-radio-button value="bar">柱形</el-radio-button><el-radio-button value="line">折线</el-radio-button></el-radio-group><span style="font-size:12px;color:#909399">每个指标独立纵轴</span></div><div id="term-chart" class="chart"></div></div>
-        <div class="card" style="padding:0 0 10px"><el-table class="alert-main" :data="termPaged" size="small" stripe border max-height="620" show-summary :summary-method="termSummary"><el-table-column prop="site" label="站点" width="105" fixed></el-table-column><el-table-column prop="store" label="店铺" width="100" fixed></el-table-column><el-table-column prop="owner" label="销售员" width="90"></el-table-column><el-table-column prop="camp" label="广告活动" min-width="170" show-overflow-tooltip></el-table-column><el-table-column prop="group" label="广告组" min-width="150" show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column prop="keyword" label="关键词" min-width="180" show-overflow-tooltip></el-table-column><el-table-column v-if="page==='search'" prop="searchTerm" label="搜索词" min-width="190" show-overflow-tooltip></el-table-column><el-table-column prop="enabled" label="有效" width="90"></el-table-column><el-table-column prop="status" label="状态" width="115" show-overflow-tooltip></el-table-column><el-table-column v-for="m in TERM_METRICS.filter(x=>termCols.includes(x.k))" :key="m.k" :label="metricLabel(m)"><el-table-column :prop="'cur_'+m.k" label="本期" width="88" align="right" sortable :sort-method="(a,b)=>(a[m.k]||0)-(b[m.k]||0)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column :prop="'prev_'+m.k" label="上期" width="88" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k,true)"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column><el-table-column prop="warn" label="预警" width="125" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.warn)">{{warnLabel(s.row.warn,s.row)}}</span></template></el-table-column><el-table-column prop="combinedWarn" label="累计预警" width="150" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.combinedWarn)">{{warnLabel(s.row.combinedWarn,s.row)}}</span></template></el-table-column><el-table-column v-if="page==='keyword'" label="下钻" width="82" fixed="right"><template #default="s"><el-button text type="primary" size="small" @click="openKeywordDrill(s.row)">搜索词</el-button></template></el-table-column></el-table><el-pagination v-model:current-page="termPg.page" :page-size="termPg.size" :total="termRows.length" layout="total,prev,pager,next,jumper" small background style="justify-content:flex-end;padding:10px"></el-pagination></div>
+        <div class="card" style="padding:0 0 10px"><el-table class="alert-main" :data="termPaged" size="small" stripe border max-height="620" show-summary :summary-method="termSummary"><el-table-column prop="site" label="站点" width="105" fixed></el-table-column><el-table-column prop="store" label="店铺" width="100" fixed></el-table-column><el-table-column prop="owner" label="销售员" width="90"></el-table-column><el-table-column prop="camp" label="广告活动" min-width="170" show-overflow-tooltip></el-table-column><el-table-column prop="group" label="广告组" min-width="150" show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column prop="keyword" label="关键词" min-width="180" show-overflow-tooltip></el-table-column><el-table-column v-if="page==='search'" prop="searchTerm" label="搜索词" min-width="190" show-overflow-tooltip></el-table-column><el-table-column prop="prodText" label="产品名称" min-width="150" show-overflow-tooltip></el-table-column><el-table-column prop="pstatus" label="产品状态" width="105" show-overflow-tooltip></el-table-column><el-table-column prop="ptype" label="产品类型" width="100" show-overflow-tooltip></el-table-column><el-table-column prop="enabled" label="有效" width="90"></el-table-column><el-table-column prop="status" label="状态" width="115" show-overflow-tooltip></el-table-column><el-table-column v-for="m in TERM_METRICS.filter(x=>termCols.includes(x.k))" :key="m.k" :label="metricLabel(m)"><el-table-column :prop="'cur_'+m.k" label="本期" width="88" align="right" sortable :sort-method="(a,b)=>(a[m.k]||0)-(b[m.k]||0)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column :prop="'prev_'+m.k" label="上期" width="88" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k,true)"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column><el-table-column prop="warn" label="预警" width="125" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.warn)">{{warnLabel(s.row.warn,s.row)}}</span></template></el-table-column><el-table-column prop="combinedWarn" label="累计预警" width="150" show-overflow-tooltip><template #default="s"><span class="warn-tag" :class="warnCls(s.row.combinedWarn)">{{warnLabel(s.row.combinedWarn,s.row)}}</span></template></el-table-column><el-table-column v-if="page==='keyword'" label="下钻" width="82" fixed="right"><template #default="s"><el-button text type="primary" size="small" @click="openKeywordDrill(s.row)">搜索词</el-button></template></el-table-column></el-table><el-pagination v-model:current-page="termPg.page" :page-size="termPg.size" :total="termRows.length" layout="total,prev,pager,next,jumper" small background style="justify-content:flex-end;padding:10px"></el-pagination></div>
       </template>
-      <el-dialog v-model="kwDrillVisible" title="关键词 → 搜索词下钻" width="1280px" top="5vh"><div v-if="kwDrillBase" style="margin-bottom:10px;color:#606266">{{kwDrillBase.store}} / {{kwDrillBase.camp}} / {{kwDrillBase.keyword}}</div><el-table :data="kwDrillRows" size="small" border max-height="560"><el-table-column prop="searchTerm" label="搜索词" min-width="210" fixed show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column v-for="m in TERM_METRICS" :key="m.k" :label="metricLabel(m)"><el-table-column label="本期" width="86" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column label="上期" width="86" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k,true)"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column></el-table></el-dialog>
+      <el-dialog v-model="kwDrillVisible" title="关键词 → 搜索词下钻" width="1280px" top="5vh"><div v-if="kwDrillBase" style="margin-bottom:10px;color:#606266">{{kwDrillBase.store}} / {{kwDrillBase.camp}} / {{kwDrillBase.keyword}}</div><el-table :data="kwDrillRows" size="small" border max-height="560"><el-table-column prop="searchTerm" label="搜索词" min-width="210" fixed show-overflow-tooltip></el-table-column><el-table-column prop="prodText" label="产品名称" min-width="140" show-overflow-tooltip></el-table-column><el-table-column prop="pstatus" label="产品状态" width="100"></el-table-column><el-table-column prop="ptype" label="产品类型" width="95"></el-table-column><el-table-column prop="match" label="匹配方式" width="115"></el-table-column><el-table-column v-for="m in TERM_METRICS" :key="m.k" :label="metricLabel(m)"><el-table-column label="本期" width="86" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k)"><template #default="s">{{fmtMetric(s.row,m.k)}}</template></el-table-column><el-table-column label="上期" width="86" align="right" sortable :sort-method="(a,b)=>metricSort(a,b,m.k,true)"><template #default="s">{{fmtMetric(s.row,m.k,true)}}</template></el-table-column></el-table-column></el-table></el-dialog>
 
       <!-- ========== 参数维护 ========== -->
       <template v-if="page==='params'">
@@ -625,6 +625,7 @@
             <el-table-column v-if="alertDim!=='camp'" prop="pstatus" label="产品状态" :width="cw('key',92)" sortable show-overflow-tooltip><template #default="s"><el-tag v-if="isKeyStatus(s.row.pstatus)" size="small" type="danger" effect="plain">{{s.row.pstatus}}</el-tag><span v-else style="font-size:12px">{{s.row.pstatus||'-'}}</span></template></el-table-column>
             <el-table-column v-if="alertDim!=='camp'" prop="ptype" label="产品类型" :width="cw('ptype',100)" sortable show-overflow-tooltip></el-table-column>
             <el-table-column v-if="alertDim==='camp'" prop="pstatus" label="产品状态" :width="cw('hasKey',110)" sortable show-overflow-tooltip><template #default="s"><el-tag v-if="isKeyStatus(s.row.pstatus)" size="small" type="danger" effect="plain">{{s.row.pstatus}}</el-tag><span v-else style="font-size:12px">{{s.row.pstatus||'-'}}</span></template></el-table-column>
+            <el-table-column v-if="alertDim==='camp'" prop="ptype" label="产品类型" :width="cw('ptype',100)" sortable show-overflow-tooltip></el-table-column>
             <el-table-column v-if="alertDim==='camp'" prop="enabled" label="有效" width="100" show-overflow-tooltip></el-table-column><el-table-column v-if="alertDim==='camp'" prop="status" label="状态" width="125" show-overflow-tooltip></el-table-column>
             <el-table-column v-if="colOn('totalOrders')" label="订单量" :width="cw('totalOrders',86)" align="right" sortable prop="totalOrders"><template #default="s">{{fmtMetric(s.row,'totalOrders')}}</template></el-table-column>
             <el-table-column v-if="colOn('totalQty')" label="购买销量" :width="cw('totalQty',96)" align="right" sortable prop="totalQty"><template #default="s">{{fmtMetric(s.row,'totalQty')}}</template></el-table-column>
@@ -677,6 +678,8 @@
         <div class="hint" style="margin-bottom:10px">连续路径：{{drillPathText()}}。前四层来自推广商品，关键词和搜索词来自搜索词报告；当前显示币种 {{adCurrency}}。</div>
         <el-table :data="drillData" size="small" max-height="500" border :row-class-name="rowCls">
           <el-table-column prop="name" :label="drillNameLabel()" min-width="180" fixed sortable show-overflow-tooltip></el-table-column>
+          <el-table-column label="产品状态" width="105" show-overflow-tooltip><template #default="s">{{drillStatusText(s.row)}}</template></el-table-column>
+          <el-table-column label="产品类型" width="100" show-overflow-tooltip><template #default="s">{{drillTypeText(s.row)}}</template></el-table-column>
           <el-table-column v-if="drillGroupMode()==='sku'" label="产品名称" min-width="150" show-overflow-tooltip><template #default="s">{{prodName(drillPath.store,s.row.name)}}</template></el-table-column>
           <el-table-column v-if="drillGroupMode()==='asin'||drillGroupMode()==='camp'" prop="skuText" label="SKU" min-width="125" show-overflow-tooltip></el-table-column>
           <el-table-column v-if="drillGroupMode()==='keyword'||drillGroupMode()==='search'" prop="campName" label="广告活动" min-width="170" show-overflow-tooltip></el-table-column>
@@ -700,6 +703,8 @@
           <el-table-column prop="camp" label="广告活动" min-width="160" show-overflow-tooltip></el-table-column><el-table-column prop="group" label="广告组" min-width="140" show-overflow-tooltip></el-table-column><el-table-column prop="match" label="匹配方式" width="110"></el-table-column><el-table-column prop="keyword" label="关键词" min-width="150" show-overflow-tooltip></el-table-column><el-table-column prop="searchTerm" label="搜索词" min-width="170" show-overflow-tooltip></el-table-column><el-table-column prop="enabled" label="有效" width="90"></el-table-column><el-table-column prop="status" label="状态" width="115" show-overflow-tooltip></el-table-column>
           <el-table-column prop="sku" label="公司SKU" width="125" sortable show-overflow-tooltip></el-table-column>
           <el-table-column label="产品名称" width="150" show-overflow-tooltip><template #default="s"><span style="font-size:12px">{{prodName(drillBase?drillBase.store:'',s.row.sku)}}</span></template></el-table-column>
+          <el-table-column label="产品状态" width="105" show-overflow-tooltip><template #default="s">{{drillStatusText(s.row)}}</template></el-table-column>
+          <el-table-column label="产品类型" width="100" show-overflow-tooltip><template #default="s">{{drillTypeText(s.row)}}</template></el-table-column>
           <el-table-column prop="sellerSku" label="平台SKU" width="125" sortable show-overflow-tooltip></el-table-column>
           <el-table-column prop="asin" label="ASIN" width="110" sortable></el-table-column>
           <el-table-column prop="price"  :label="'价格（'+adCurrency+'）'" width="80" align="right" sortable><template #default="s"><span class="num">{{s.row.price?fmtN(s.row.price):'-'}}</span></template></el-table-column>
@@ -1459,7 +1464,7 @@
       <template v-if="page==='guide'">
         <div class="page-title">使用指南</div>
         <div class="card guide">
-          <h4>v6.0.5 功能快速入口</h4>
+          <h4>v6.0.6 功能快速入口</h4>
           <ol>
             <li><b>保存与导入记录</b>：大批量维护数据先转为可克隆数据，再写入本机数据库并读回核对；失败会明确报错，不生成假成功历史。每页只显示本模块最近30次导入记录，SPU维护、SKU维护、平台SKU映射、店铺、仓库、超尺寸、限价互不串页；推广商品与搜索词分别记录、分别导出，订单只显示订单记录。旧版无快照记录会明确提示，参数与维护资料有未发布修改时云端旧配置不会覆盖。</li>
             <li><b>两类原表</b>：只导入推广商品和搜索词；关键词分析直接按搜索词报告的“投放”列汇总，无需单独导入关键词报告。总览、大盘、SPU、SKU、ASIN、活动只使用推广商品；关键词、搜索词只使用搜索词。</li>
@@ -1474,7 +1479,7 @@
             <li><b>性能</b>：导入不设置行数上限，采用分片处理、日期索引和区间聚合缓存；登录前不执行全站统计或下载完整业务包，登录后按需计算；SPU、SKU和平台SKU关联使用索引查询，避免多级重复扫描。数据量越大仍可能需要更长等待时间。</li>
             <li><b>海量数据边界</b>：单文件浏览器版不能直接承诺承载上亿条数据；该规模需要服务端数据库、分片存储、分页查询、预聚合和后台任务。</li>
           </ol>
-          <h4>v6.0.5 订单、售后、目标与备货</h4>
+          <h4>v6.0.6 订单、售后、目标与备货</h4>
           <ol>
             <li><b>广告总览对账</b>：Imp、Click、Spend、Order、Sale 及全部比率汇总所选日期内全部推广商品记录；只有上架、已投放、异常覆盖等使用平台SKU映射，不再因未映射漏掉广告原始指标。</li>
             <li><b>订单导入</b>：文件名不限，以付款时间为统计日期并保留订单行；追加／同键覆盖或清空全新导入。平台状态为 CANCELLED／CANCEL／取消的记录只展示，不计入任何销售统计。</li>
@@ -2089,17 +2094,17 @@ const app = createApp({
     function clearInvPlRows(){ invPlRows.value=[]; maintPg.pl=1; saveInvPlRows(false); ElementPlus.ElMessage.info('已清空SKU限价'); }
     function exportInvPlTemplate(){ downloadSheet('SKU限价导入模板.xlsx','SKU限价',[['sku','中文标题','限价平台','币种','限价价格','生效日期','启用状态','创建人','审核人']]); }
     function exportInvPlRows(){ const H=['sku','name','platform','ccy','price','effdate','st','creator','auditor']; const L=['sku','中文标题','限价平台','币种','限价价格','生效日期','启用状态','创建人','审核人','状态']; downloadSheet('SKU限价导出.xlsx','SKU限价',[L,...invPlRows.value.map(x=>[...H.map(k=>x[k]||''),x.status||''])]); }
-    const prodMap = computed(()=>{ const m={}; for(const p of prodRows.value){ const sku=String(p.sku||'').trim(); if(!sku) continue; if(!(sku in m)) m[sku]=String(p.name||'').trim(); } return m; });
-    const prodSpuMap = computed(()=>{ const m={}; for(const p of prodRows.value){ const sku=String(p.sku||'').trim(); if(sku && !(sku in m)) m[sku]=String(p.spu||''); } return m; });
+    const prodMap = computed(()=>{ const m={}; for(const p of prodRows.value){ const sku=canonId(p.sku); if(!sku) continue; if(!(sku in m)) m[sku]=String(p.name||'').trim(); } return m; });
+    const prodSpuMap = computed(()=>{ const m={}; for(const p of prodRows.value){ const sku=canonId(p.sku); if(sku && !(sku in m)) m[sku]=canonId(p.spu||spuOf(sku)); } return m; });
     // 按SKU反查产品名称：优先精确SKU；其次兼容 1845743.01-01 → 1845743.01 这种子SKU；最后回退到同SPU的SKU名称，保证维护后预警各层都能显示
     function prodName(store, sku){
-      let s=String(sku||'').trim(); if(!s) return '';
+      let s=canonId(sku); if(!s) return '';
       if(prodMap.value[s]) return prodMap.value[s];
-      const first=String(s.split(',')[0]||'').trim(); if(first && prodMap.value[first]) return prodMap.value[first];
-      const base=s.replace(/[-_]\d+$/,''); if(base && base!==s && prodMap.value[base]) return prodMap.value[base];
-      const firstBase=first.replace(/[-_]\d+$/,''); if(firstBase && prodMap.value[firstBase]) return prodMap.value[firstBase];
-      const spu=String(spuOf(s)||'').trim();
-      if(spu){ for(const p of prodRows.value){ if(String(p.spu||'').trim()===spu && String(p.name||'').trim()) return String(p.name||'').trim(); } }
+      const first=canonId(String(s.split(',')[0]||'')); if(first && prodMap.value[first]) return prodMap.value[first];
+      const base=canonId(s.replace(/[-_]\d+$/,'')); if(base && base!==s && prodMap.value[base]) return prodMap.value[base];
+      const firstBase=canonId(first.replace(/[-_]\d+$/,'')); if(firstBase && prodMap.value[firstBase]) return prodMap.value[firstBase];
+      const spu=canonId(prodSpuMap.value[s]||spuOf(s));
+      if(spu){ for(const p of prodRows.value){ if(canonId(p.spu||spuOf(p.sku))===spu && String(p.name||'').trim()) return String(p.name||'').trim(); } }
       return '';
     }
     function prodNames(store, skuText){ const out=[]; for(const sku of String(skuText||'').split(',')){ const n=prodName(store,sku); if(n && !out.includes(n)) out.push(n); } return out.join('、'); }
@@ -2468,7 +2473,7 @@ const app = createApp({
         const ow=storeOwner.value;
         const ms={spu:{},sku:{},asin:{},camp:{}};
         const byday={},bydayp={};
-        const arr=[];for(const [day,list] of rowsByDate.value)if((day>=csS&&day<=ceS)||(day>=psS&&day<=peS))arr.push(...list);const N=arr.length,CHUNK=12000;
+        const arr=[];for(const [day,list] of rowsByDate.value)if((day>=csS&&day<=ceS)||(day>=psS&&day<=peS))arr.push(...list);const N=arr.length,CHUNK=2000;
         for(let i=0;i<N;i++){
           const r=arr[i];
           if(vis&&!vis.has(r.store))continue;
@@ -2775,6 +2780,7 @@ const app = createApp({
     const termRawFiltered=computed(()=>{const src=searchViewRows.value,vis=visibleStoreSet();return src.filter(r=>(!vis||vis.has(r.store))&&anyOf(storeOwner.value[r.store]||'未分配',termF.owner)&&anyOf(siteOfStore(r.store)||'未设置',termF.site)&&anyOf(r.store,termF.store)&&anyOf(r.camp,termF.camp)&&anyOf(r.group,termF.group)&&anyOf(r.match,termF.match)&&(!termF.keyword||String(r.keyword||'').toLowerCase().includes(termF.keyword.toLowerCase()))&&(!termF.search||String(r.searchTerm||'').toLowerCase().includes(termF.search.toLowerCase())));});
     function termOptions(key){const src=searchRows.value,vis=visibleStoreSet();return[...new Set(src.filter(r=>!vis||vis.has(r.store)).map(r=>String(r[key]||'').trim()).filter(Boolean))].sort();}
     const termCampKey=computed(()=>{const m={};for(const x of AGG.camp)m[x.store+'|'+String(x.dimName)]=!!x.hasKey;return m;});
+    const termCampMeta=computed(()=>{const m={};for(const x of AGG.camp)m[x.store+'|'+String(x.dimName)]={prodText:x.prodText||'',pstatus:x.pstatus||'未设置',ptype:x.ptype||'未设置'};return m;});
     function aggregateTerms(list,type){
       adOrderFactRev.value;
       const map={};if(!curStart.value||!curEnd.value)return[];
@@ -2788,7 +2794,7 @@ const app = createApp({
         if(r.ds>=a&&r.ds<=b){o.imp+=r.imp;o.clicks+=r.clicks;o.cost+=r.cost;o.orders+=r.orders;o.sales+=r.sales;}
         else if(r.ds>=pa&&r.ds<=pb){o.prevImp+=r.imp;o.prevClicks+=r.clicks;o.prevCost+=r.cost;o.prevOrders+=r.orders;o.prevSales+=r.sales;}
       }
-      return Object.values(map).filter(o=>(o.latestDs>=pa&&o.latestDs<=b)||o.imp||o.clicks||o.cost||o.orders||o.sales||o.prevImp||o.prevClicks||o.prevCost||o.prevOrders||o.prevSales).map(o=>{deriveCmp(o);attachAdActual(o,AD_ORDER_FACT.camp.get(o.store+'|'+o.camp));Object.assign(o,campStateOf(o.store,o.camp));o.warn=calcWarn(o,P,o.key);o.combinedWarn=combinedWarnOf(o,o.key);return o;}).sort((x,y)=>y.cost-x.cost);
+      return Object.values(map).filter(o=>(o.latestDs>=pa&&o.latestDs<=b)||o.imp||o.clicks||o.cost||o.orders||o.sales||o.prevImp||o.prevClicks||o.prevCost||o.prevOrders||o.prevSales).map(o=>{deriveCmp(o);attachAdActual(o,AD_ORDER_FACT.camp.get(o.store+'|'+o.camp));Object.assign(o,campStateOf(o.store,o.camp),termCampMeta.value[o.store+'|'+String(o.camp||'')]||{prodText:'',pstatus:'未设置',ptype:'未设置'});o.warn=calcWarn(o,P,o.key);o.combinedWarn=combinedWarnOf(o,o.key);return o;}).sort((x,y)=>y.cost-x.cost);
     }
     const termRows=computed(()=>aggregateTerms(termRawFiltered.value,termType.value));
     const termPaged=computed(()=>termRows.value.slice((termPg.page-1)*termPg.size,termPg.page*termPg.size));
@@ -2797,7 +2803,7 @@ const app = createApp({
     function termSummary({columns}){return dynamicSummary(columns,termRows.value,termTotal.value);}
     function resetTermFilter(){for(const k of ['owner','site','store','camp','group','match'])termF[k]=[];termF.keyword='';termF.search='';termPg.page=1;}
     function showAllTerms(){resetTermFilter();if(searchRows.value.length){const dates=searchRows.value.map(r=>r.ds).filter(Boolean).sort();range.value=[dFromDs(dates[0]).getTime(),dFromDs(dates[dates.length-1]).getTime()];}refreshAll();}
-    function exportTerm(){const head=['站点','店铺','负责人','广告活动','广告组','匹配方式','关键词'];if(termType.value==='search')head.push('搜索词');head.push('有效','状态','预警','累计预警');for(const m of TERM_METRICS)head.push(metricLabel(m),'对比'+metricLabel(m));const aoa=[head];for(const r of termRows.value){const row=[r.site,r.store,r.owner,r.camp,r.group,r.match,r.keyword];if(termType.value==='search')row.push(r.searchTerm);row.push(r.enabled,r.status,warnLabel(r.warn,r),warnLabel(r.combinedWarn,r));for(const m of TERM_METRICS){row.push(fmtMetric(r,m.k),fmtMetric(r,m.k,true));}aoa.push(row);}downloadSheet((termType.value==='search'?'搜索词':'关键词')+'分析.xlsx','分析',aoa);}
+    function exportTerm(){const head=['站点','店铺','负责人','广告活动','广告组','匹配方式','关键词'];if(termType.value==='search')head.push('搜索词');head.push('产品名称','产品状态','产品类型','有效','状态','预警','累计预警');for(const m of TERM_METRICS)head.push(metricLabel(m),'对比'+metricLabel(m));const aoa=[head];for(const r of termRows.value){const row=[r.site,r.store,r.owner,r.camp,r.group,r.match,r.keyword];if(termType.value==='search')row.push(r.searchTerm);row.push(r.prodText||'',r.pstatus||'未设置',r.ptype||'未设置',r.enabled,r.status,warnLabel(r.warn,r),warnLabel(r.combinedWarn,r));for(const m of TERM_METRICS){row.push(fmtMetric(r,m.k),fmtMetric(r,m.k,true));}aoa.push(row);}downloadSheet((termType.value==='search'?'搜索词':'关键词')+'分析.xlsx','分析',aoa);}
     const kwDrillVisible=ref(false),kwDrillBase=ref(null),kwDrillRows=ref([]);
     function openKeywordDrill(row){kwDrillBase.value=row;const list=searchViewRows.value.filter(r=>r.store===row.store&&r.camp===row.camp&&r.group===row.group&&r.match===row.match&&String(r.keyword||'')===String(row.keyword==='(未投放关键词)'?'':row.keyword));kwDrillRows.value=aggregateTerms(list,'search');kwDrillVisible.value=true;}
     let termChartTimer=0;
@@ -2903,6 +2909,7 @@ const app = createApp({
       });
     }
     function drillStatusText(row){const spus=new Set();for(const v of String(row.spuText||'').split(','))if(v.trim())spus.add(canonId(v));if(!spus.size&&drillBase.value){for(const sp of (drillBase.value.spus||[]))spus.add(canonId(sp));}const out=[...spus].filter(Boolean).map(sp=>spuStatusLabel(sp,drillPath.store,drillBase.value?drillBase.value.site:''));return[...new Set(out)].join('、')||'未设置';}
+    function drillTypeText(row){const spus=new Set();for(const v of String(row.spuText||'').split(','))if(v.trim())spus.add(canonId(v));if(!spus.size&&drillBase.value){for(const sp of (drillBase.value.spus||[]))spus.add(canonId(sp));}const out=[...spus].filter(Boolean).map(sp=>spuTypeLabel(sp,drillPath.store,drillBase.value?drillBase.value.site:''));return[...new Set(out)].join('、')||'未设置';}
     function buildDrillSummary(){
       const row=drillBase.value;if(!row||!curStart.value||!curEnd.value)return;
       const csS=ds(curStart.value),ceS=ds(curEnd.value),psS=ds(prevStart.value),peS=ds(prevEnd.value),mode=drillGroupMode();
@@ -2987,11 +2994,26 @@ const app = createApp({
       saveActions(); finishKpi(); batchVisible.value=false;
       ElementPlus.ElMessage.success('已批量处理 '+list.length+' 行');
     }
-    async function refreshAll(){if(!session.value){computing.value=false;return false;}await computeAll();return true;}
+    let refreshPromise=null,refreshAgain=false,refreshTimer=null;
+    async function refreshAll(){
+      if(!session.value){computing.value=false;return false;}
+      refreshAgain=true;
+      if(refreshPromise)return refreshPromise;
+      refreshPromise=(async()=>{
+        try{while(refreshAgain&&session.value){refreshAgain=false;await computeAll();}return true;}
+        finally{refreshPromise=null;}
+      })();
+      return refreshPromise;
+    }
+    function scheduleRefresh(delay=90){
+      if(!session.value)return;
+      clearTimeout(refreshTimer);
+      refreshTimer=setTimeout(()=>{refreshTimer=null;refreshAll().catch(e=>{console.error('统计重算失败',e);ElementPlus.ElMessage.error('本机数据已保存，但统计重算失败：'+e.message);});},delay);
+    }
     watch(alertDim, ()=>{ fSpu.value=[];fSku.value=[];fAsin.value=[];qText.value=[];fPstatus.value=[];fPtype.value=[];fKeyOnly.value=false; alertRows.value = AGG[alertDim.value]||[]; scheduleDimChart(); });
     watch(cmpMode, ()=>{ localStorage.setItem('erp4_cmp',cmpMode.value); refreshAll(); });
     // 换账号登录时按新账号的权限重算（首次启动由 onMounted 负责，这里跳过空数据）
-    watch(session, ()=>{ if(session.value && rows.value.length) refreshAll(); });
+    watch(session, ()=>{ if(session.value && rows.value.length) scheduleRefresh(); });
 
     let CH={};
     // 登录页会替换整个主布局：旧 ECharts 实例可能已脱离 DOM；使用前必须校验当前容器
@@ -3100,14 +3122,22 @@ const app = createApp({
     function adTargetRows(type){return type==='keyword'?kwRows:type==='search'?searchRows:rows;}
     function commitRows(norm,type){const target=adTargetRows(type);if(importMode.value==='replace'){target.value=norm;return{replaced:true};}const keys=new Set(norm.map(r=>keyOfRow(r,type)));target.value=target.value.filter(r=>!keys.has(keyOfRow(r,type))).concat(norm);return{replaced:false};}
     function sumRaw(list){const t={n:list.length,imp:0,clicks:0,cost:0,orders:0,sales:0};for(const r of list){t.imp+=+r.imp||0;t.clicks+=+r.clicks||0;t.cost+=+r.cost||0;t.orders+=+r.orders||0;t.sales+=+r.sales||0;}return t;}
+    async function persistAdType(type){
+      const key=type==='search'?'searchRows':type==='keyword'?'kwRows':'rows',target=adTargetRows(type).value;
+      await idb.set(key,target);await idb.set('rowsV','5');
+      const saved=await idb.get(key),actual=sumRaw(Array.isArray(saved)?saved:[]),expected=sumRaw(target);
+      if(!saved||saved.length!==target.length||JSON.stringify(actual)!==JSON.stringify(expected))throw new Error('广告数据保存后读回校验不一致');
+      return saved;
+    }
     async function afterImport(info,type){
       localMutationV++;
       const dirtyAt=Date.now();
       await idb.set('localDirty',dirtyAt);
       if(type==='search')resetTermFilter();
-      await idb.set('rows',rows.value);await idb.set('kwRows',kwRows.value);await idb.set('searchRows',searchRows.value);await idb.set('rowsV','5');
-      const saved=await idb.get(type==='search'?'searchRows':type==='keyword'?'kwRows':'rows');if(!saved||saved.length!==adTargetRows(type).value.length)throw new Error('广告数据保存后读回行数不一致');
-      bumpCompute();autoRange(true);await refreshAll();await idb.set('localDirty',dirtyAt);pubStatus.value='本机已保存并读回确认 '+(pub.token?'，等待发布到云端…':'；未配置 Token，其他电脑不会同步');schedulePublish(true);
+      await persistAdType(type);
+      bumpCompute();autoRange(true);
+      pubStatus.value='本机已保存并读回确认 '+(pub.token?'，等待发布到云端…':'；未配置 Token，其他电脑不会同步');
+      schedulePublish(true);scheduleRefresh();
     }
     function beforeImportTabChange(){if(importing.value){ElementPlus.ElMessage.info('正在导入，请完成后再切换报告类型');return false;}return true;}
     async function onFile(e,forcedType){
@@ -3155,7 +3185,7 @@ const app = createApp({
       const ow={}, st={}; for(const x of storeRows.value){ ow[x.store]=x.owner||'-'; st[x.store]=x.site||''; }
       storeOwner.value=ow; storeSite.value=st;
       await persistLocalKey('erp4_store_rows',storeRows.value);await persistLocalKey('erp4_owner',ow);await persistLocalKey('erp4_store_site',st);
-      bumpCompute();await refreshAll();markConfigDirty();schedulePublish(false);if(msg)ElementPlus.ElMessage.success('店铺维护已保存、读回确认并生效');return storeRows.value.length;
+      markConfigDirty();bumpCompute();scheduleRefresh();schedulePublish(false);if(msg)ElementPlus.ElMessage.success('店铺维护已保存、读回确认并生效');return storeRows.value.length;
     }
     async function importStoreRows(list,mode){
       const incoming=list.map(x=>({store:String(x.store||'').trim(),site:String(x.site||''),currency:String(x.currency||'').trim().toUpperCase(),owner:String(x.owner||'').trim(),status:'导入成功'})).filter(x=>x.store);
@@ -3167,15 +3197,23 @@ const app = createApp({
     function clearStoreRows(){ storeRows.value=[]; maintPg.store=1; saveStoreRows(false); ElementPlus.ElMessage.info('已清空店铺维护'); }
     function exportStoreTemplate(){ downloadSheet('店铺维护导入模板.xlsx','店铺维护',[['店铺名称','站点','负责人','原币'],['DEMO-us','美国站','张三','USD'],['DEMO-uk','英国站','李四','GBP']]); }
     function exportStoreRows(){ downloadSheet('店铺维护导出.xlsx','店铺维护',[['店铺名称','站点','负责人','原币','状态'],...storeRows.value.map(x=>[x.store,x.site||'',x.owner||'',x.currency||storeCurrency(x.store),x.status||''])]); }
-    function remapAdRows(list){return list.map(r=>{const m=mapLookup(r.store,r.sellerSku||r.sku);if(!m)return r;const sku=String(m.sku||r.sku||'(未映射)').trim();const spu=canonId(m.spu||prodSpuMap.value[sku]||r.spu||spuOf(sku));return {...r,sku,spu,asin:String(r.asin||m.asin||'').trim()};});}
+    function skuMapSyncSignature(list){return JSON.stringify((list||[]).map(x=>[String(x.store||''),String(x.platformSku||''),canonId(x.sku),canonId(x.spu),String(x.asin||'')]));}
+    function remapAdRows(list){return list.map(r=>{const m=mapLookup(r.store,r.sellerSku||r.sku);if(!m)return r;const sku=String(m.sku||r.sku||'(未映射)').trim(),spu=canonId(m.spu||prodSpuMap.value[canonId(sku)]||r.spu||spuOf(sku)),asin=String(r.asin||m.asin||'').trim();if(sku===String(r.sku||'')&&spu===canonId(r.spu||'')&&asin===String(r.asin||''))return r;return {...r,sku,spu,asin};});}
     function ensureAdminMaint(){if(isAdmin.value)return true;ElementPlus.ElMessage.warning('当前账号只有查询和下载权限，不能修改维护资料');return false;}
     async function saveSkuMapRows(msg=true){
       if(!ensureAdminMaint())return 0;
-      skuMapRows.value=dedupeBy(skuMapRows.value.map(x=>{const sku=String(x.sku||'').trim();return{store:String(x.store||'').trim(),platformSku:String(x.platformSku||'').trim(),sku,asin:String(x.asin||'').trim(),spu:canonId(x.spu||prodSpuMap.value[sku]||spuOf(sku)),status:x.status||'已保存'};}),x=>(x.store?x.store+'|':'')+x.platformSku).filter(x=>x.platformSku);
+      markConfigDirty();
+      const previousMapSignature=skuMapSyncSignature(LS.get('erp4_sku_map',[]));
+      skuMapRows.value=dedupeBy(skuMapRows.value.map(x=>{const sku=String(x.sku||'').trim();return{store:String(x.store||'').trim(),platformSku:String(x.platformSku||'').trim(),sku,asin:String(x.asin||'').trim(),spu:canonId(x.spu||prodSpuMap.value[canonId(sku)]||spuOf(sku)),status:x.status||'已保存'};}),x=>(x.store?x.store+'|':'')+x.platformSku).filter(x=>x.platformSku);
       await persistLocalKey('erp4_sku_map',skuMapRows.value);
-      rows.value=remapAdRows(rows.value);searchRows.value=remapAdRows(searchRows.value);
-      await idb.set('rows',rows.value);await idb.set('searchRows',searchRows.value);await idb.set('rowsV','5');
-      bumpCompute();await refreshAll();localMutationV++;await idb.set('localDirty',Date.now());markConfigDirty();schedulePublish(true);if(msg)ElementPlus.ElMessage.success('SKU映射已保存、读回确认，推广商品与搜索词历史数据已重新匹配');return skuMapRows.value.length;
+      const mappingChanged=previousMapSignature!==skuMapSyncSignature(skuMapRows.value),nextRows=mappingChanged?remapAdRows(rows.value):rows.value,nextSearch=mappingChanged?remapAdRows(searchRows.value):searchRows.value,rowsChanged=nextRows.some((r,i)=>r!==rows.value[i]),searchChanged=nextSearch.some((r,i)=>r!==searchRows.value[i]);
+      rows.value=nextRows;searchRows.value=nextSearch;
+      if(rowsChanged)await persistAdType('product');if(searchChanged)await persistAdType('search');
+      bumpCompute();scheduleRefresh();
+      if(rowsChanged||searchChanged){localMutationV++;await idb.set('localDirty',Date.now());}
+      schedulePublish(rowsChanged||searchChanged);
+      if(msg)ElementPlus.ElMessage.success(rowsChanged||searchChanged?'SKU映射已保存、读回确认，有变化的广告历史行已重新匹配':'SKU映射已保存、读回确认；广告历史行无需改写');
+      return skuMapRows.value.length;
     }
     async function importSkuMapRows(list,mode){
       if(!ensureAdminMaint())return[];
@@ -3195,7 +3233,7 @@ const app = createApp({
     // ===== 产品资料 =====
     async function saveProdRows(msg=true){
       prodRows.value=dedupeBy(prodRows.value.map(x=>({spu:String(x.spu||'').trim(),sku:String(x.sku||'').trim(),name:String(x.name||'').trim(),status:x.status||'已保存'})),x=>x.sku).filter(x=>x.sku);
-      await persistLocalKey('erp4_products',prodRows.value);bumpCompute();await refreshAll();markConfigDirty();schedulePublish(false);
+      await persistLocalKey('erp4_products',prodRows.value);markConfigDirty();bumpCompute();scheduleRefresh();schedulePublish(false);
       if(msg)ElementPlus.ElMessage.success('SKU维护已保存、读回确认并生效');return prodRows.value.length;
     }
     async function importProdRows(list,mode){
@@ -3213,7 +3251,7 @@ const app = createApp({
     async function saveSpuMasterRows(msg=true){
       if(!ensureAdminMaint())return 0;
       spuMasterRows.value=dedupeBy(spuMasterRows.value.map(x=>({site:String(x.site||'').trim(),cat1:String(x.cat1||'').trim(),cat2:String(x.cat2||'').trim(),cat3:String(x.cat3||'').trim(),spu:String(x.spu||'').trim(),pstatus:String(x.pstatus||'').trim(),ptype:String(x.ptype||'').trim(),status:x.status||'已保存'})),x=>String(x.site||'')+'|'+x.spu).filter(x=>x.spu);
-      await persistLocalKey('erp4_spu_master',spuMasterRows.value);bumpCompute();await refreshAll();markConfigDirty();schedulePublish(false);if(msg)ElementPlus.ElMessage.success('SPU维护已保存、读回确认，广告与库存联动已重算');return spuMasterRows.value.length;
+      await persistLocalKey('erp4_spu_master',spuMasterRows.value);markConfigDirty();bumpCompute();scheduleRefresh();schedulePublish(false);if(msg)ElementPlus.ElMessage.success('SPU维护已保存、读回确认，广告与库存联动已加入重算队列');return spuMasterRows.value.length;
     }
     async function importSpuMasterRows(list,mode){if(!ensureAdminMaint())return[];const incoming=list.map(x=>({site:String(x.site||'').trim(),cat1:String(x.cat1||'').trim(),cat2:String(x.cat2||'').trim(),cat3:String(x.cat3||'').trim(),spu:String(x.spu||'').trim(),pstatus:String(x.pstatus||'').trim(),ptype:String(x.ptype||'').trim(),status:'导入成功'})).filter(x=>x.spu);if(!incoming.length)throw new Error('SPU维护未识别到有效公司SPU，请核对表头');if(mode==='replace')spuMasterRows.value=incoming;else spuMasterRows.value=spuMasterRows.value.concat(incoming);maintPg.spuMaster=1;await saveSpuMasterRows(false);ElementPlus.ElMessage.success('SPU导入完成：当前 '+spuMasterRows.value.length+' 条站点SPU');return incoming;}
     async function importSpuMasterText(){if(!ensureAdminMaint())return;try{const a=parseLines(spuMasterImportText.value,5).map(x=>({site:x[0]||'',cat1:x[1]||'',cat2:x[2]||'',cat3:x[3]||'',spu:x[4]||'',pstatus:x[5]||'',ptype:x[6]||''})).filter(x=>x.spu);if(!a.length)return ElementPlus.ElMessage.warning('每行：站点,一级分类,二级分类,三级分类,SPU,产品状态,产品类型');const saved=await importSpuMasterRows(a,spuMasterImportMode.value);await recordMaintBatch('spu-master','直接粘贴',saved,a.length);spuMasterImportText.value='';}catch(e){ElementPlus.ElMessage.error('SPU保存失败：'+e.message);}}
@@ -3240,7 +3278,7 @@ const app = createApp({
 
     // ===== 参数/账号 =====
     async function saveParams(){
-      try{await persistLocalKey('erp4_params',P);bumpCompute();await refreshAll();markConfigDirty();schedulePublish(false);ElementPlus.ElMessage.success('参数已保存、读回确认并联动生效');}catch(e){ElementPlus.ElMessage.error('参数保存失败：'+e.message);}
+      try{await persistLocalKey('erp4_params',P);markConfigDirty();bumpCompute();scheduleRefresh();schedulePublish(false);ElementPlus.ElMessage.success('参数已保存、读回确认并联动生效');}catch(e){ElementPlus.ElMessage.error('参数保存失败：'+e.message);}
     }
     function saveActions(){ LS.set('erp4_actions',actions.value); schedulePublish(false); }
     function persistUsers(markChanged=true){
@@ -3457,18 +3495,18 @@ const app = createApp({
       try{
         const man=await ghGetManifest();
         if(!man){pubStatus.value=pub.token?'仓库里还没有发布文件，请点击「立即发布全部」':'未读取到云端发布；当前显示本机数据';return false;}
-        const luV=LS.get('erp4_repo_users_v',0),lcV=LS.get('erp4_repo_cfg_v',0),laV=LS.get('erp4_repo_act_v',0),cfgDirty=Number(LS.get('erp4_config_dirty_v',0))||0;let usersProtected=false,configProtected=!!cfgDirty;
+        const luV=LS.get('erp4_repo_users_v',0),lcV=LS.get('erp4_repo_cfg_v',0),laV=LS.get('erp4_repo_act_v',0),cfgDirty=Number(LS.get('erp4_config_dirty_v',0))||0;let usersProtected=false,configProtected=!!cfgDirty,usersApplied=false,configApplied=false,dataApplied=false;
         if(man.usersV&&man.usersV>luV){
           const editV=Number(LS.get('erp4_users_edit_v',0))||0,seenV=Number(LS.get('erp4_users_cloud_v',luV))||0;
           if(editV>seenV){usersProtected=true;accountCloudOk.value=true;accountCloudN.value=users.value.length;pubStatus.value='本机账号有尚未发布的修改，已保留本机账号列表；请管理员先处理发布冲突';}
-          else{const o=await fetchJsonLive('users.json');if(o&&Array.isArray(o.users)&&o.users.length){users.value=o.users.map(u=>Object.assign({scope:'self',viewOwners:[]},u));const uv=Number(o.v)||Number(man.usersV)||0;accountCloudOk.value=true;accountCloudN.value=users.value.length;persistUsers(false);LS.set('erp4_repo_users_v',uv);LS.set('erp4_users_cloud_v',uv);}}
+          else{const o=await fetchJsonLive('users.json');if(o&&Array.isArray(o.users)&&o.users.length){users.value=o.users.map(u=>Object.assign({scope:'self',viewOwners:[]},u));usersApplied=true;const uv=Number(o.v)||Number(man.usersV)||0;accountCloudOk.value=true;accountCloudN.value=users.value.length;persistUsers(false);LS.set('erp4_repo_users_v',uv);LS.set('erp4_users_cloud_v',uv);}}
         }
         if(man.configV&&man.configV>lcV&&(cfgDirty||LS.get('erp4_recovery_v',0))){configProtected=true;if(LS.get('erp4_recovery_v',0))LS.set('erp4_repo_cfg_v',man.configV);}
         if(man.configV&&man.configV>lcV&&!cfgDirty&&!LS.get('erp4_recovery_v',0)){
           bumpCompute();const o=await fetchJsonLive('config.json');if(!o)throw new Error('云端配置读取失败');cloudConfigLoaded.value=true;Object.assign(P,o.P||{});applyOrderParamConfig(o.orderP);
           storeOwner.value=o.storeOwner&&typeof o.storeOwner==='object'?o.storeOwner:storeOwner.value;storeSite.value=o.storeSite&&typeof o.storeSite==='object'?o.storeSite:storeSite.value;storeRows.value=Array.isArray(o.storeRows)?o.storeRows:storeRows.value;
           skuMapRows.value=Array.isArray(o.skuMapRows)?o.skuMapRows:skuMapRows.value;prodRows.value=Array.isArray(o.prodRows)?o.prodRows.filter(x=>x&&x.sku):prodRows.value;spuMasterRows.value=Array.isArray(o.spuMasterRows)?o.spuMasterRows.filter(x=>x&&x.spu):spuMasterRows.value;invWhRows.value=Array.isArray(o.invWhRows)?o.invWhRows.filter(x=>x&&x.wh):invWhRows.value;invOsRows.value=Array.isArray(o.invOsRows)?o.invOsRows.filter(x=>x&&x.sku):invOsRows.value;invPlRows.value=Array.isArray(o.invPlRows)?o.invPlRows.filter(x=>x&&x.sku):invPlRows.value;
-          LS.set('erp4_params',P);LS.set('erp4_order_params',JSON.parse(JSON.stringify(orderP)));LS.set('erp4_owner',storeOwner.value);LS.set('erp4_store_site',storeSite.value);LS.set('erp4_store_rows',storeRows.value);LS.set('erp4_sku_map',skuMapRows.value);LS.set('erp4_products',prodRows.value);LS.set('erp4_spu_master',spuMasterRows.value);LS.set('erp4_inv_wh',invWhRows.value);LS.set('erp4_inv_oversize',invOsRows.value);LS.set('erp4_inv_pricelimit',invPlRows.value);LS.set('erp4_repo_cfg_v',man.configV);await flushLS();
+          LS.set('erp4_params',P);LS.set('erp4_order_params',JSON.parse(JSON.stringify(orderP)));LS.set('erp4_owner',storeOwner.value);LS.set('erp4_store_site',storeSite.value);LS.set('erp4_store_rows',storeRows.value);LS.set('erp4_sku_map',skuMapRows.value);LS.set('erp4_products',prodRows.value);LS.set('erp4_spu_master',spuMasterRows.value);LS.set('erp4_inv_wh',invWhRows.value);LS.set('erp4_inv_oversize',invOsRows.value);LS.set('erp4_inv_pricelimit',invPlRows.value);LS.set('erp4_repo_cfg_v',man.configV);await flushLS();configApplied=true;
         }
         if(man.actionsV&&man.actionsV>laV){const o=await fetchJsonLive('actions.json');actions.value=(o&&o.actions)||actions.value;LS.set('erp4_actions',actions.value);LS.set('erp4_repo_act_v',man.actionsV);}
         const ldV=await idb.get('erp4_repo_data_v')||0,localDirty=await idb.get('localDirty')||0,remoteV=Number(man.dataV)||0;cloudDataV.value=remoteV;
@@ -3479,12 +3517,12 @@ const app = createApp({
           const cloud=await fetchCloudData(man);
           if(pullMutationV!==localMutationV){cloudSyncMsg.value='';pubStatus.value='下载期间本机有新的导入或修改，已保留本机数据；请先发布后再检查云端';return false;}
           await decodeRows(cloud);
-          await idb.set('rows',rows.value);await idb.set('kwRows',kwRows.value);await idb.set('searchRows',searchRows.value);await idb.set('orderRows',orderRows.value);await idb.set('rowsV','5');await idb.set('erp4_repo_data_v',remoteV);await idb.set('localDirty',0);cloudSyncMsg.value='';autoRange(true);autoOrderRanges(false);
+          await idb.set('rows',rows.value);await idb.set('kwRows',kwRows.value);await idb.set('searchRows',searchRows.value);await idb.set('orderRows',orderRows.value);await idb.set('rowsV','5');await idb.set('erp4_repo_data_v',remoteV);await idb.set('localDirty',0);cloudSyncMsg.value='';autoRange(true);autoOrderRanges(false);dataApplied=true;
           status='云端数据已更新：推广商品 '+rows.value.length.toLocaleString()+' 行，搜索词 '+searchRows.value.length.toLocaleString()+' 行；版本 '+fmtCloudV(remoteV);
         }else if(localDirty){status='本机有尚未发布的修改，已保留本机数据；云端时间再新也不会自动覆盖。请管理员先发布，其他电脑再检查更新';}
         if(configProtected)status='本机参数或维护资料有尚未发布的修改，已保留本机内容，云端旧配置不会覆盖。请管理员先发布。'+status;
         if(usersProtected)status='本机账号有尚未发布的修改，已保留本机账号列表；请管理员先处理发布冲突。'+status;
-        pubStatus.value=status;lastCloudSync.value=Date.now();if(session.value)await refreshAll();if(manual)ElementPlus.ElMessage.success(status);return true;
+        pubStatus.value=status;lastCloudSync.value=Date.now();if(session.value&&(usersApplied||configApplied||dataApplied))await refreshAll();if(manual)ElementPlus.ElMessage.success(status);return true;
       }catch(e){cloudSyncMsg.value='';pubStatus.value='云端同步失败：'+e.message;if(manual)ElementPlus.ElMessage.warning(pubStatus.value);return false;}
       finally{syncingCloud.value=false;}
     }
@@ -3568,7 +3606,7 @@ const app = createApp({
           ? '云端账号中暂未找到该账号。请管理员在「账号管理」确认后点击「发布账号到云端」。'
           : '暂时无法读取云端账号，请检查网络后重试；首次使用请联系管理员确认账号已发布。';
         else if(u.pass!==await hashOf(upass)) loginHint.value='密码不正确，请重新输入。';
-        else { loginHint.value=''; session.value={name:u.name,role:u.role}; sessionStorage.setItem('erp4_session',JSON.stringify(session.value));pageTabs.value=pageTabs.value.filter(allowedPage);if(!pageTabs.value.length)pageTabs.value=['dash'];page.value='dash';repoPull(); }
+        else { loginHint.value=''; session.value={name:u.name,role:u.role};prepareConfigSyncForRole(u.role);sessionStorage.setItem('erp4_session',JSON.stringify(session.value));pageTabs.value=pageTabs.value.filter(allowedPage);if(!pageTabs.value.length)pageTabs.value=['dash'];page.value='dash';repoPull(); }
       }catch(e){ loginHint.value='账号同步暂时未完成，请稍后重试。'; }
       loginLoading.value=false;
     }
@@ -3620,15 +3658,15 @@ const app = createApp({
     function orderRowSales(r,c=orderDisplayCurrency.value){return orderConvert(r.salesOriginal,r.currency||'USD',c);}
     function orderEstimatedProfit(r){if(r.raw)return sourceEstProfit(r.raw).value;return Number.isFinite(+r.estProfitSource)?+r.estProfitSource:0;}
     function orderRowProfit(r){const p=orderParam(r);return orderEstimatedProfit(r)+(+r.salesRmb||0)*((+p.ad||0)+(+p.refund||0)+(+p.storage||0));}
-    const orderProductMaps=computed(()=>{const names=new Map(),meta=new Map();for(const x of prodRows.value){const spu=canonId(x.spu||''),sku=canonId(x.sku||'');if(sku)names.set(sku,x.name||'');if(spu&&sku)names.set(spu+'|'+sku,x.name||'');}for(const x of spuMasterRows.value){const spu=canonId(x.spu||''),v={pstatus:x.pstatus||'未设置',ptype:x.ptype||'未设置'};if(!spu)continue;meta.set((x.site||'')+'|'+spu,v);if(!meta.has('*|'+spu))meta.set('*|'+spu,v);}return{names,meta};});
-    function orderProductMeta(r){const maps=orderProductMaps.value,spu=canonId(r.spu||''),sku=canonId(r.sku||''),m=maps.meta.get((r.site||'')+'|'+spu)||maps.meta.get('*|'+spu)||{};return{spu:spu||r.spu||'',sku:sku||r.sku||'',productName:maps.names.get(spu+'|'+sku)||maps.names.get(sku)||'',pstatus:m.pstatus||'未设置',ptype:m.ptype||'未设置'};}
+    const orderProductMaps=computed(()=>{const names=new Map(),meta=new Map();for(const x of prodRows.value){const spu=canonId(x.spu||spuOf(x.sku)),sku=canonId(x.sku);if(sku)names.set(sku,x.name||'');if(spu&&sku)names.set(spu+'|'+sku,x.name||'');}for(const x of spuMasterRows.value){const spu=canonId(x.spu),site=normSite(x.site),v={pstatus:String(x.pstatus||'').trim()||'未设置',ptype:String(x.ptype||'').trim()||'未设置'};if(!spu)continue;meta.set(site+'|'+spu,v);}return{names,meta};});
+    function orderProductMeta(r){const maps=orderProductMaps.value,mp=mapLookup(r.store,r.platformSku||r.sellerSku),sku=canonId(mp&&mp.sku||r.sku||''),spu=canonId(r.spu||(mp&&mp.spu)||prodSpuMap.value[sku]||spuOf(sku)),site=normSite(r.site||orderSite(r.store,'')),m=maps.meta.get(site+'|'+spu)||maps.meta.get('|'+spu)||{};return{spu:spu||canonId(r.spu),sku,productName:maps.names.get(spu+'|'+sku)||maps.names.get(sku)||prodName(r.store,sku),pstatus:m.pstatus||'未设置',ptype:m.ptype||'未设置'};}
     const orderCalcCache=computed(()=>{orderRevision.value;orderDisplayCurrency.value;orderDetailAdAllocation.value;return new WeakMap();});
     function orderBaseValues(r){let row=orderCalcCache.value.get(r);if(!row){row={};orderCalcCache.value.set(r,row);}if(!row.base)row.base={usd:orderSalesUsd(r),est:orderEstimatedProfit(r),profit:orderRowProfit(r),trueBeforeAd:orderEstimatedProfit(r)+(+r.salesRmb||0)*(+orderParam(r).ad||0),missing:r.raw?sourceEstProfit(r.raw).missing:r.estProfitMissing};return row.base;}
     function orderRowDisplay(r,key,c=orderDisplayCurrency.value){let row=orderCalcCache.value.get(r);if(!row){row={};orderCalcCache.value.set(r,row);}const ck=key+'|'+c;if(row[ck]!==undefined)return row[ck];const base=orderBaseValues(r);let v;if(key==='salesUsd')v=orderRowSales(r,c);else if(key==='tailCost')v=orderConvert((+r.shippingCost||0)+(+r.domesticShipping||0),'CNY',c);else if(key==='estProfit')v=orderConvert(base.est,'CNY',c);else if(key==='orderProfit')v=orderConvert(base.profit,'CNY',c);else if(key==='trueBeforeAd')v=orderConvert(base.trueBeforeAd,'CNY',c);else if(key==='trueProfit')v=orderConvert(base.trueBeforeAd-(orderDetailAdAllocation.value.get(orderKey(r))||0),'CNY',c);else if(key==='trueMargin'){const sales=orderRowSales(r,c);v=sales?orderRowDisplay(r,'trueProfit',c)/sales:0;}else if(['productCost','firstCost','platformFee','adAccrualSource'].includes(key))v=orderConvert(r[key],'CNY',c);else v=+r[key]||0;row[ck]=v;return v;}
     function orderRowMoney(r,key){return fmtN(orderRowDisplay(r,key));}
     function migrateOrderRow(r){const raw=r.raw||{},src=r.raw?sourceEstProfit(raw):{value:+r.estProfitSource||0,missing:r.estProfitMissing===true||!Number.isFinite(+r.estProfitSource)},rawPay=gv(raw,'付款时间')||r.payTime||gv(raw,'北京付款时间')||r.beijingPayTime,fixedDs=orderDs(rawPay)||r.ds;return Object.assign(r,{ds:fixedDs,t:fixedDs?dFromDs(fixedDs).getTime():r.t,payTime:orderDateTime(r.payTime||gv(raw,'付款时间')),beijingPayTime:orderDateTime(r.beijingPayTime||gv(raw,'北京付款时间')),salesUsd:orderSalesUsd(r),estProfitSource:src.value,estProfitMissing:src.missing});}
     function normOrderRow(o){const rawSku=String(gv(o,'sku','公司SKU','SKU')??'').replace(/\t/g,'').trim(),sku=canonId(rawSku.split('*')[0].trim()),platformSku=String(gv(o,'平台SKU','线上SKU','SellerSKU')??'').replace(/\t/g,'').trim(),asin=String(gv(o,'itemid','ASIN','ASIN/itemid')??'').replace(/\t/g,'').trim(),companyOrder=String(gv(o,'订单号','公司订单号')??'').replace(/\t/g,'').trim(),platformOrder=String(gv(o,'平台订单号','原始平台订单号')??'').replace(/\t/g,'').trim();if(!companyOrder&&!platformOrder)return null;const ps=orderPlatform(gv(o,'销售平台','平台')),store=ps.store||'(未知店铺)',payRaw=gv(o,'付款时间'),bjRaw=gv(o,'北京付款时间'),pay=orderDateTime(payRaw),bjPay=orderDateTime(bjRaw),ds=orderDs(payRaw||bjRaw);if(!ds)return null;const untaxed=orderMoney(gv(o,'不含税金额','不含税销售额')),taxed=orderMoney(gv(o,'含税金额')),ccy=(untaxed.currency||taxed.currency||'USD').toUpperCase(),receipt=orderMoney(gv(o,'收款')).value,grossRate=toNum(String(gv(o,'毛利率','预估毛利率')??'').trim()),platformStatus=String(gv(o,'平台订单状态')??'').trim(),spu=canonId(prodSpuMap.value[sku]||spuOf(sku)||''),salesRmb=receipt||untaxed.value*(+orderP.fx[ccy]||0),est=sourceEstProfit(o);return{id:'',companyOrder,transactionNo:String(gv(o,'交易号')??'').replace(/\t/g,'').trim(),packageNo:String(gv(o,'包裹号')??'').replace(/\t/g,'').trim(),platform:ps.platform,store,site:orderSite(store,ps.platform),platformOrder,sku,spu,platformSku,asin,warehouse:String(gv(o,'所属仓库','仓库名称')??'').trim(),logistics:String(gv(o,'物流方式')??'').trim(),payTime:pay,beijingPayTime:bjPay,ds,t:dFromDs(ds).getTime(),owner:String(gv(o,'账号负责人','负责人','运营')??'').trim()||storeOwner.value[store]||'未分配',currency:ccy,taxedOriginal:taxed.value,salesOriginal:untaxed.value,salesUsd:untaxed.value*(+orderP.usdFx[ccy]||0),salesRmb,salesRmbSource:receipt?'收款':(untaxed.value?'汇率折算':'无金额'),estProfitSource:est.value,estProfitMissing:est.missing,grossRate,qty:toNum(gv(o,'购买数量')),available:toNum(gv(o,'可用库存')),inTransit:toNum(gv(o,'在途库存')),productCost:toNum(gv(o,'产品成本')),shippingCost:toNum(gv(o,'运费成本')),domesticShipping:toNum(gv(o,'国内采购运费成本')),firstCost:toNum(gv(o,'头程运费')),platformFee:toNum(gv(o,'成交费')),adAccrualSource:toNum(gv(o,'广告预提')),shipStatus:String(gv(o,'出货状态')??'').trim(),completeStatus:String(gv(o,'完成状态')??'').trim(),platformStatus,cancelReason:String(gv(o,'取消原因')??'').trim(),cancelled:/CANCELLED|CANCELED|CANCEL|取消/i.test(platformStatus),raw:o};}
-    function orderParam(r){return isKeySpuAny(r.spu)?orderP.K:orderP.N;}
+    function orderParam(r){return isKeySpuAny(orderProductMeta(r).spu)?orderP.K:orderP.N;}
     function orderSum(list,displayCurrency='USD'){
       if(!list.length){const v={orders:0,qty:0,salesUsd:0,avgPrice:0,estProfit:0,estMargin:0,trueBeforeAd:0,trueProfit:0,trueMargin:0,orderProfit:0,orderMargin:0,productCost:0,productRate:0,firstCost:0,firstRate:0,tailCost:0,tailRate:0,platformFee:0,platformRate:0};return{orders:0,qty:0,salesOriginal:0,salesUsd:0,salesRmb:0,estProfit:0,trueBeforeAdRmb:0,orderProfit:0,productCost:0,firstCost:0,tailCost:0,platformFee:0,adAccrualSource:0,currencies:[],originalByCcy:{},cancelled:0,missingRmb:0,missingUsd:0,missingEst:0,displayCurrency,avgPrice:0,estMargin:0,orderMargin:0,productRate:0,firstRate:0,tailRate:0,platformRate:0,view:v,salesDisplay:0};}
       const s={orders:0,qty:0,salesOriginal:0,salesUsd:0,salesRmb:0,estProfit:0,trueBeforeAdRmb:0,orderProfit:0,productCost:0,firstCost:0,tailCost:0,platformFee:0,adAccrualSource:0,currencies:[],originalByCcy:{},cancelled:0,missingRmb:0,missingUsd:0,missingEst:0},ids=new Set(),ccy=new Set();
@@ -3704,7 +3742,7 @@ const app = createApp({
     function adDashDailySales(date){let n=0;for(const[st]of AD_ORDER_FACT.store){const owner=storeOwner.value[st]||'-';if(anyOf(owner,dashOwner.value)&&anyOf(st,dashStore.value)&&anyOf(siteOfStore(st)||'未设置',dashSite.value))n+=AD_ORDER_FACT.daily.store.get(date+'|'+st)?.sales||0;}return n;}
     function adDashRangeSales(start,end){let n=0;for(let d=dFromDs(start),last=dFromDs(end);d<=last;d=addDays(d,1))n+=adDashDailySales(ds(d));return n;}
     function orderAdCommonOk(r){const st=r.store,owner=storeOwner.value[st]||'未分配',site=orderSite(st,'');return canSeeStore(st)&&anyOf(owner,orderF.owner)&&anyOf(st,orderF.store)&&anyOf(site,orderF.site);}
-    function orderAnalysisAdSpu(r){return canonId(r.spu||spuOf(r.sku)||'');}
+    function orderAnalysisAdSpu(r){return orderProductMeta({store:r.store,spu:r.spu,sku:r.sku,platformSku:r.sellerSku||r.platformSku,site:orderSite(r.store,'')}).spu;}
     function newCostPeriod(){return{cur:0,prev:0,curRmb:0,prevRmb:0};}
     function addCostPeriod(map,key,phase,cost,costRmb){let x=map.get(key);if(!x){x=newCostPeriod();map.set(key,x);}x[phase]+=cost;x[phase+'Rmb']+=costRmb;}
     const orderAdFact=computed(()=>{
@@ -3720,15 +3758,14 @@ const app = createApp({
         if(dash){
           const owner=storeOwner.value[st]||'未分配',site=orderSite(st,'');addCostPeriod(fact.store,st,phase,cost,costRmb);addCostPeriod(fact.owner,owner,phase,cost,costRmb);addCostPeriod(fact.site,site,phase,cost,costRmb);fact.dailyTeam.set(r.ds,(fact.dailyTeam.get(r.ds)||0)+cost);fact.dailyTeamRmb.set(r.ds,(fact.dailyTeamRmb.get(r.ds)||0)+costRmb);continue;
         }
-        const spu=orderAnalysisAdSpu(r),sku=canonId(r.sku),asin=String(r.asin||'')||'(无ASIN)';
+        const site=orderSite(st,''),meta=orderProductMeta({store:st,spu:r.spu,sku:r.sku,platformSku:r.sellerSku||r.platformSku,site}),spu=meta.spu,sku=meta.sku,asin=String(r.asin||'')||'(无ASIN)';
         if(dim==='spu')addCostPeriod(fact.spu,st+'|'+spu,phase,cost,costRmb);else if(dim==='sku')addCostPeriod(fact.sku,st+'|'+sku,phase,cost,costRmb);else addCostPeriod(fact.asin,st+'|'+sku+'|'+asin,phase,cost,costRmb);
-        const site=orderSite(st,''),meta=orderProductMeta({spu,sku,site});
         if(!anyOf(spu,f.spu)||(dim!=='spu'&&!anyOf(sku,f.sku))||(dim==='asin'&&!anyOf(asin,f.asin))||!anyOf(meta.pstatus,f.pstatus)||!anyOf(meta.ptype,f.ptype))continue;
         const data=fact.analysis;data.usd.set(r.ds,(data.usd.get(r.ds)||0)+cost);data.rmb.set(r.ds,(data.rmb.get(r.ds)||0)+costRmb);
         const parts=[site,st,spu];if(dim==='sku')parts.push(sku);if(dim==='asin')parts.push(sku,asin);const key=parts.join('|');if(!seen.has(key)){seen.add(key);data.groups.push({site,store:st,spu,sku,asin});}
       }
       return fact;
-    });    const orderDetailAdAllocation=computed(()=>{const out=new Map(),detailPage=page.value==='order-detail',drillDetail=orderDrill.visible&&orderDrillChild.value==='detail';if(!detailPage&&!drillDetail)return out;const vis=visibleStoreSet(),groups=new Map(),storeDays=new Map(),adSku=new Map(),adStore=new Map(),skuKey=(st,sku)=>st+'|'+canonId(sku),daySkuKey=(day,st,sku)=>day+'|'+skuKey(st,sku);for(const r of orderRows.value){if(r.cancelled||!r.ds||(vis&&!vis.has(r.store)))continue;const key=daySkuKey(r.ds,r.store,r.sku),sd=r.ds+'|'+r.store;let g=groups.get(key);if(!g){g={rows:[],sales:0};groups.set(key,g);}g.rows.push(r);g.sales+=Math.max(0,+r.salesRmb||0);let d=storeDays.get(sd);if(!d){d={rows:[],sales:0};storeDays.set(sd,d);}d.rows.push(r);d.sales+=Math.max(0,+r.salesRmb||0);}for(const r of rows.value){if(!r.ds||(vis&&!vis.has(r.store)))continue;const cost=adConvert(r.cost,r.store,'CNY');if(!cost)continue;const sd=r.ds+'|'+r.store,key=daySkuKey(r.ds,r.store,r.sku);adSku.set(key,(adSku.get(key)||0)+cost);adStore.set(sd,(adStore.get(sd)||0)+cost);}const addAlloc=(r,cost)=>{if(!cost)return;const k=orderKey(r);out.set(k,(out.get(k)||0)+cost);},allocate=(list,cost)=>{if(!cost||!list.length)return;const total=list.reduce((n,r)=>n+Math.max(0,+r.salesRmb||0),0);let left=cost;for(let i=0;i<list.length;i++){const r=list[i],v=i===list.length-1?left:total>0?cost*Math.max(0,+r.salesRmb||0)/total:cost/list.length;addAlloc(r,v);left-=v;}};for(const[key,cost]of adSku){const g=groups.get(key);if(!g)continue;allocate(g.rows,cost);const day=key.slice(0,10),rest=key.slice(11),st=rest.slice(0,rest.indexOf('|')),sd=day+'|'+st;adStore.set(sd,(adStore.get(sd)||0)-cost);}for(const[sd,cost]of adStore){const d=storeDays.get(sd);if(d)allocate(d.rows,cost);}return out;});
+    });    const orderDetailAdAllocation=computed(()=>{const out=new Map(),detailPage=page.value==='order-detail',drillDetail=orderDrill.visible&&orderDrillChild.value==='detail';if(!detailPage&&!drillDetail)return out;const vis=visibleStoreSet(),groups=new Map(),storeDays=new Map(),adSku=new Map(),adStore=new Map(),skuKey=(st,sku)=>st+'|'+canonId(sku),daySkuKey=(day,st,sku)=>day+'|'+skuKey(st,sku);for(const r of orderRows.value){if(r.cancelled||!r.ds||(vis&&!vis.has(r.store)))continue;const key=daySkuKey(r.ds,r.store,orderProductMeta(r).sku),sd=r.ds+'|'+r.store;let g=groups.get(key);if(!g){g={rows:[],sales:0};groups.set(key,g);}g.rows.push(r);g.sales+=Math.max(0,+r.salesRmb||0);let d=storeDays.get(sd);if(!d){d={rows:[],sales:0};storeDays.set(sd,d);}d.rows.push(r);d.sales+=Math.max(0,+r.salesRmb||0);}for(const r of rows.value){if(!r.ds||(vis&&!vis.has(r.store)))continue;const cost=adConvert(r.cost,r.store,'CNY');if(!cost)continue;const sd=r.ds+'|'+r.store,key=daySkuKey(r.ds,r.store,orderProductMeta({store:r.store,spu:r.spu,sku:r.sku,platformSku:r.sellerSku,site:orderSite(r.store,'')}).sku);adSku.set(key,(adSku.get(key)||0)+cost);adStore.set(sd,(adStore.get(sd)||0)+cost);}const addAlloc=(r,cost)=>{if(!cost)return;const k=orderKey(r);out.set(k,(out.get(k)||0)+cost);},allocate=(list,cost)=>{if(!cost||!list.length)return;const total=list.reduce((n,r)=>n+Math.max(0,+r.salesRmb||0),0);let left=cost;for(let i=0;i<list.length;i++){const r=list[i],v=i===list.length-1?left:total>0?cost*Math.max(0,+r.salesRmb||0)/total:cost/list.length;addAlloc(r,v);left-=v;}};for(const[key,cost]of adSku){const g=groups.get(key);if(!g)continue;allocate(g.rows,cost);const day=key.slice(0,10),rest=key.slice(11),st=rest.slice(0,rest.indexOf('|')),sd=day+'|'+st;adStore.set(sd,(adStore.get(sd)||0)-cost);}for(const[sd,cost]of adStore){const d=storeDays.get(sd);if(d)allocate(d.rows,cost);}return out;});
     function withOrderActual(sum,costUsd,costRmb){sum=sum||orderSum([],orderDisplayCurrency.value);sum.actualCostUsd=+costUsd||0;sum.actualCostRmb=costRmb==null?orderConvert(costUsd,'USD','CNY'):+costRmb||0;const ccy=orderDisplayCurrency.value,cost=orderConvert(costUsd,'USD',ccy),costInView=orderConvert(sum.actualCostRmb,'CNY',ccy),sales=orderViewValue(sum,'salesUsd');sum.view.actualCost=cost;sum.view.adCostRate=sales>0?cost/sales:null;sum.view.trueProfit=(+sum.view.trueBeforeAd||0)-costInView;sum.view.trueMargin=sales?sum.view.trueProfit/sales:0;return sum;}
     const orderCurRows=computed(()=>{const[a,b]=orderCurDs.value;return orderRowsForPeriods(a,b).filter(r=>orderCommonOk(r)&&orderIn(r,orderCurDs.value));}),orderPrevRows=computed(()=>{const[a,b]=orderPrevDs.value;return orderRowsForPeriods(a,b).filter(r=>orderCommonOk(r)&&orderIn(r,orderPrevDs.value));});
     const orderCurSum=computed(()=>withOrderActual(orderSum(orderCurRows.value,orderDisplayCurrency.value),orderAdFact.value.team.cur,orderAdFact.value.team.curRmb)),orderPrevSum=computed(()=>withOrderActual(orderSum(orderPrevRows.value,orderDisplayCurrency.value),orderAdFact.value.team.prev,orderAdFact.value.team.prevRmb));
@@ -3741,13 +3778,13 @@ const app = createApp({
     const orderAnalysisDim=computed(()=>page.value==='order-spu'?'spu':page.value==='order-sku'?'sku':'asin');
     function orderAnalysisOk(r){const f=orderAnalysisF,dim=orderAnalysisDim.value,m=orderProductMeta(r);return anyOf(canonId(m.spu),f.spu)&&(dim==='spu'||anyOf(canonId(m.sku),f.sku))&&(dim!=='asin'||anyOf(r.asin||'(无ASIN)',f.asin))&&anyOf(m.pstatus,f.pstatus)&&anyOf(m.ptype,f.ptype);}
     const orderAnalysisCurRows=computed(()=>orderCurRows.value.filter(orderAnalysisOk)),orderAnalysisPrevRows=computed(()=>orderPrevRows.value.filter(orderAnalysisOk));
-    function orderListingPathOk(r,path){return(path||[]).every(p=>{const v=p.dim==='spu'?canonId(r.spu):p.dim==='sku'?canonId(r.sku):(r.asin||'(无ASIN)');return v===p.key&&r.store===p.store&&orderRowSite(r)===p.site;});}
+    function orderListingPathOk(r,path){const m=orderProductMeta(r);return(path||[]).every(p=>{const v=p.dim==='spu'?m.spu:p.dim==='sku'?m.sku:(r.asin||'(无ASIN)');return v===p.key&&r.store===p.store&&orderRowSite(r)===p.site;});}
     function listingOrderGroups(dim,path=null){return listingGroups(dim,true).filter(g=>orderCommonOk(g,orderF)&&(path?orderListingPathOk(g,path):orderAnalysisOk(g)));}
     function orderAnalysisGroup(dim,cur,prev,adRows=[],path=null){
-      const map=new Map(),id=(r,d)=>d==='spu'?canonId(r.spu):d==='sku'?canonId(r.sku):(r.asin||'(无ASIN)'),key=r=>{const base=[orderRowSite(r),r.store,canonId(r.spu||'')];if(dim==='sku')base.push(canonId(r.sku||''));if(dim==='asin')base.push(canonId(r.sku||''),r.asin||'(无ASIN)');return base.join('|');},ensure=r=>{const k=key(r);if(!map.has(k))map.set(k,Object.assign({site:orderRowSite(r),store:r.store,name:id(r,dim),spu:canonId(r.spu||''),sku:canonId(r.sku||''),asin:r.asin||'(无ASIN)',cur:[],prev:[],spus:new Set()},orderProductMeta(r)));return map.get(k);};
+      const map=new Map(),id=(r,d)=>{const m=orderProductMeta(r);return d==='spu'?m.spu:d==='sku'?m.sku:(r.asin||'(无ASIN)');},key=r=>{const m=orderProductMeta(r),base=[orderRowSite(r),r.store,m.spu];if(dim==='sku')base.push(m.sku);if(dim==='asin')base.push(m.sku,r.asin||'(无ASIN)');return base.join('|');},ensure=r=>{const k=key(r),m=orderProductMeta(r);if(!map.has(k))map.set(k,Object.assign({site:orderRowSite(r),store:r.store,name:id(r,dim),spu:m.spu,sku:m.sku,asin:r.asin||'(无ASIN)',cur:[],prev:[],spus:new Set()},m));return map.get(k);};
       for(const g of listingOrderGroups(dim,path)){const x=ensure(g);x.pstatus=g.pstatus;x.ptype=g.ptype;x.productName=g.productName||x.productName;x.spus=new Set(g.spus);}
-      for(const r of cur){const x=ensure(r);x.cur.push(r);x.spus.add(canonId(r.spu));}
-      for(const r of prev){const x=ensure(r);x.prev.push(r);x.spus.add(canonId(r.spu));}
+      for(const r of cur){const x=ensure(r);x.cur.push(r);x.spus.add(orderProductMeta(r).spu);}
+      for(const r of prev){const x=ensure(r);x.prev.push(r);x.spus.add(orderProductMeta(r).spu);}
       for(const r of adRows){const site=orderSite(r.store,''),spu=orderAnalysisAdSpu(r),sku=canonId(r.sku),asin=String(r.asin||'')||'(无ASIN)';ensure({site,store:r.store,spu,sku,asin});}
       return[...map.values()].map(x=>{const key=x.store+'|'+(dim==='spu'?canonId(x.spu):dim==='sku'?canonId(x.sku):canonId(x.sku)+'|'+x.asin),cost=orderAdFact.value[dim].get(key)||newCostPeriod(),c=withOrderActual(orderSum(x.cur,orderDisplayCurrency.value),cost.cur,cost.curRmb),p=withOrderActual(orderSum(x.prev,orderDisplayCurrency.value),cost.prev,cost.prevRmb);return{site:x.site,store:x.store,name:x.name,spu:x.spu,sku:x.sku,asin:x.asin,productName:x.productName,pstatus:x.pstatus,ptype:x.ptype,cur:c,prev:p,salesHb:orderViewChg(c,p,'salesUsd'),estHb:orderViewChg(c,p,'estProfit'),profitHb:orderViewChg(c,p,'orderProfit'),warn:orderWarn(c,p,x.spus.values().next().value||x.name)};});
     }
@@ -3762,10 +3799,10 @@ const app = createApp({
     const orderDetailRows=computed(()=>{const[a,b]=orderDetailDs.value,filtered=orderRowsForPeriods(a,b).filter(r=>orderCommonOk(r,orderDetailF)&&orderIn(r,orderDetailDs.value,true)).map(r=>Object.assign({},r,orderProductMeta(r),{owner:orderRowOwner(r),site:orderRowSite(r)})).filter(r=>{const f=orderDetailF;if(!anyOf(canonId(r.spu),f.spu))return false;if(!anyOf(canonId(r.sku),f.sku))return false;if(!anyOf(r.asin||'(无ASIN)',f.asin))return false;if(!anyOf(r.pstatus,f.pstatus))return false;if(!anyOf(r.ptype,f.ptype))return false;if(!anyOf(r.shipStatus,f.shipStatus))return false;if(!anyOf(r.completeStatus,f.completeStatus))return false;if(!anyOf(r.platformStatus,f.platformStatus))return false;if(f.q&&![r.companyOrder,r.platformOrder,r.packageNo,r.spu,r.sku,r.productName,r.platformSku,r.asin].some(v=>String(v).toLowerCase().includes(f.q.toLowerCase())))return false;return true;});const p=orderSort.prop||'t',dir=orderSort.order==='ascending'?1:-1;return filtered.sort((a,b)=>{const av=orderSortValue(a,p),bv=orderSortValue(b,p);if(typeof av==='number'||typeof bv==='number')return((+av||0)-(+bv||0))*dir;return String(av??'').localeCompare(String(bv??''),'zh-CN',{numeric:true})*dir;});});
     const orderDetailPaged=computed(()=>orderDetailRows.value.slice((orderPg.page-1)*orderPg.size,orderPg.page*orderPg.size));
     function orderDetailSort({prop,order}){orderSort.prop=prop||'t';orderSort.order=order||'descending';orderPg.page=1;}
-    const orderOptions=computed(()=>{const keys=['owner','store','site','spu','sku','asin','shipStatus','completeStatus','platformStatus'],sets={};for(const k of keys)sets[k]=new Set();const pstatus=new Set(),ptype=new Set(),metaSeen=new Set(),add=(k,v)=>{if(v)sets[k].add(v);},meta=(spu,site)=>{const sp=canonId(spu||''),k=(site||'')+'|'+sp;if(metaSeen.has(k))return;metaSeen.add(k);const m=orderProductMaps.value.meta.get(k)||orderProductMaps.value.meta.get('*|'+sp)||{};pstatus.add(m.pstatus||'未设置');ptype.add(m.ptype||'未设置');};for(const r of orderRows.value){if(!orderVisible(r))continue;add('owner',orderRowOwner(r));add('store',r.store);add('site',orderRowSite(r));add('spu',r.spu);add('sku',r.sku);add('asin',r.asin||'(无ASIN)');add('shipStatus',r.shipStatus);add('completeStatus',r.completeStatus);add('platformStatus',r.platformStatus);meta(r.spu,r.site);}for(const r of rows.value){if(!canSeeStore(r.store))continue;const owner=storeOwner.value[r.store]||'未分配',site=orderSite(r.store,''),spu=orderAnalysisAdSpu(r);add('owner',owner);add('store',r.store);add('site',site);add('spu',spu);add('sku',canonId(r.sku));add('asin',String(r.asin||'')||'(无ASIN)');meta(spu,site);}const out={pstatus:[...pstatus].sort(),ptype:[...ptype].sort()};for(const k of keys)out[k]=[...sets[k]].sort();return out;});
+    const orderOptions=computed(()=>{const keys=['owner','store','site','spu','sku','asin','shipStatus','completeStatus','platformStatus'],sets={};for(const k of keys)sets[k]=new Set();const pstatus=new Set(),ptype=new Set(),add=(k,v)=>{if(v)sets[k].add(v);},meta=r=>{const m=orderProductMeta(r);add('spu',m.spu);add('sku',m.sku);pstatus.add(m.pstatus);ptype.add(m.ptype);};for(const r of orderRows.value){if(!orderVisible(r))continue;add('owner',orderRowOwner(r));add('store',r.store);add('site',orderRowSite(r));add('asin',r.asin||'(无ASIN)');add('shipStatus',r.shipStatus);add('completeStatus',r.completeStatus);add('platformStatus',r.platformStatus);meta(r);}for(const r of rows.value){if(!canSeeStore(r.store))continue;add('owner',storeOwner.value[r.store]||'未分配');add('store',r.store);add('site',orderSite(r.store,''));add('asin',String(r.asin||'')||'(无ASIN)');meta({store:r.store,spu:r.spu,sku:r.sku,platformSku:r.sellerSku,site:orderSite(r.store,'')});}const out={pstatus:[...pstatus].sort(),ptype:[...ptype].sort()};for(const k of keys)out[k]=[...sets[k]].sort();return out;});
     const orderDrill=reactive({visible:false,dim:'spu',path:[]});
     const orderDrillChild=computed(()=>orderDrill.dim==='spu'?'sku':orderDrill.dim==='sku'?'asin':'detail');
-    function orderPathOk(r,path){return path.every(p=>{const v=p.dim==='spu'?r.spu:p.dim==='sku'?r.sku:(r.asin||'(无ASIN)');return v===p.key&&r.store===p.store&&orderRowSite(r)===p.site;});}
+    function orderPathOk(r,path){const m=orderProductMeta(r);return path.every(p=>{const v=p.dim==='spu'?m.spu:p.dim==='sku'?m.sku:(r.asin||'(无ASIN)');return v===p.key&&r.store===p.store&&orderRowSite(r)===p.site;});}
     const orderDrillRows=computed(()=>{const cur=orderCurRows.value.filter(r=>orderPathOk(r,orderDrill.path)),prev=orderPrevRows.value.filter(r=>orderPathOk(r,orderDrill.path));return orderDrillChild.value==='detail'?cur.map(r=>Object.assign({},r,orderProductMeta(r),{owner:orderRowOwner(r),site:orderRowSite(r)})):orderAnalysisGroup(orderDrillChild.value,cur,prev,[],orderDrill.path);});
     const orderDrillTitle=computed(()=>orderDrill.path.map(p=>({spu:'SPU',sku:'SKU',asin:'ASIN'}[p.dim]+' '+p.key)).join(' / '));
     function openOrderDrill(dim,row){const path=[];if(dim!=='spu'&&row.spu)path.push({dim:'spu',key:row.spu,store:row.store,site:row.site});if(dim==='asin'&&row.sku)path.push({dim:'sku',key:row.sku,store:row.store,site:row.site});path.push({dim,key:row.name,store:row.store,site:row.site});orderDrill.dim=dim;orderDrill.path=path;orderDrill.visible=true;}
@@ -3797,10 +3834,10 @@ const app = createApp({
     // 动销并入订单总览：全部产品状态，不只看重点品。
     const orderMovement=computed(()=>{const stores=[];for(const[st,b]of listingStoreBase.value){const owner=storeOwner.value[st]||'未分配',site=siteOfStore(st)||orderSite(st,'');if(!canSeeStore(st)||!anyOf(owner,orderF.owner)||!anyOf(st,orderF.store)||!anyOf(site,orderF.site))continue;stores.push({st,b,owner,site});}
       const listed=new Set(),links=new Set();for(const{st,b}of stores){for(const s of b.spus)listed.add(st+'|'+canonId(s));for(const s of b.skus)links.add(st+'|'+s);}
-      const sold=new Set(),ads=new Set();for(const r of orderCurRows.value){const k=r.store+'|'+canonId(r.spu);if(listed.has(k)&&r.qty>0)sold.add(k);}const[a,b]=orderCurDs.value;for(const r of rows.value){if(r.ds<a||r.ds>b||!canSeeStore(r.store))continue;const k=r.store+'|'+canonId(r.spu);if(listed.has(k))ads.add(k);}
+      const sold=new Set(),ads=new Set();for(const r of orderCurRows.value){const k=r.store+'|'+orderProductMeta(r).spu;if(listed.has(k)&&r.qty>0)sold.add(k);}const[a,b]=orderCurDs.value;for(const r of rows.value){if(r.ds<a||r.ds>b||!canSeeStore(r.store))continue;const k=r.store+'|'+orderAnalysisAdSpu(r);if(listed.has(k))ads.add(k);}
       const statusMap={};for(const k of listed){const[st,sp]=k.split('|'),status=spuStatusLabel(sp,st,siteOfStore(st));if(!statusMap[status])statusMap[status]={status,listed:0,sold:0,ratio:0};statusMap[status].listed++;if(sold.has(k))statusMap[status].sold++;}
       const status=Object.values(statusMap).map(x=>Object.assign(x,{ratio:x.listed?x.sold/x.listed:0})).sort((a,b)=>b.listed-a.listed);return{listed:listed.size,links:links.size,sold:sold.size,sellRate:listed.size?sold.size/listed.size:0,adSpus:ads.size,adRate:listed.size?ads.size/listed.size:0,status};});
-    function orderAnalysisAdOk(r){const f=orderAnalysisF,dim=orderAnalysisDim.value,spu=orderAnalysisAdSpu(r),sku=canonId(r.sku),asin=String(r.asin||''),meta=orderProductMeta({spu,sku,site:orderSite(r.store,'')});return anyOf(spu,f.spu)&&(dim==='spu'||anyOf(sku,f.sku))&&(dim!=='asin'||anyOf(asin||'(无ASIN)',f.asin))&&anyOf(meta.pstatus,f.pstatus)&&anyOf(meta.ptype,f.ptype);}
+    function orderAnalysisAdOk(r){const f=orderAnalysisF,dim=orderAnalysisDim.value,spu=orderAnalysisAdSpu(r),meta=orderProductMeta({store:r.store,spu,sku:r.sku,platformSku:r.sellerSku||r.platformSku,site:orderSite(r.store,'')}),sku=meta.sku,asin=String(r.asin||'');return anyOf(spu,f.spu)&&(dim==='spu'||anyOf(sku,f.sku))&&(dim!=='asin'||anyOf(asin||'(无ASIN)',f.asin))&&anyOf(meta.pstatus,f.pstatus)&&anyOf(meta.ptype,f.ptype);}
     const orderAnalysisAdData=computed(()=>orderAdFact.value.analysis||{groups:[],usd:new Map(),rmb:new Map()});    const orderAnalysisAdDaily=computed(()=>orderAnalysisAdData.value.usd);
     const orderAnalysisAdDailyRmb=computed(()=>orderAnalysisAdData.value.rmb);
     const orderTrend=computed(()=>{if(!['order-dash','order-spu','order-sku','order-asin'].includes(page.value))return{labels:[],cur:[],prev:[]};const[a,b]=orderCurDs.value,[pa,pb]=orderPrevDs.value;if(!a)return{labels:[],cur:[],prev:[]};const analysis=['order-spu','order-sku','order-asin'].includes(page.value),curSource=analysis?orderAnalysisCurRows.value:orderCurRows.value,prevSource=analysis?orderAnalysisPrevRows.value:orderPrevRows.value,n=daysBetween(a,b)+1,cur=Array.from({length:n},()=>[]),prev=Array.from({length:n},()=>[]);for(const r of curSource){const i=daysBetween(a,r.ds);if(i>=0&&i<n)cur[i].push(r);}for(const r of prevSource){const i=daysBetween(pa,r.ds);if(i>=0&&i<n)prev[i].push(r);}const sums=(list,date)=>withOrderActual(orderSum(list,orderDisplayCurrency.value),analysis?(orderAnalysisAdDaily.value.get(date)||0):(orderAdFact.value.dailyTeam.get(date)||0),analysis?(orderAnalysisAdDailyRmb.value.get(date)||0):(orderAdFact.value.dailyTeamRmb.get(date)||0));return{labels:cur.map((_,i)=>ds(addDays(dFromDs(a),i)).slice(5)),cur:cur.map((x,i)=>sums(x,ds(addDays(dFromDs(a),i)))),prev:prev.map((x,i)=>sums(x,ds(addDays(dFromDs(pa),i))))};});
@@ -3817,7 +3854,7 @@ const app = createApp({
     const afterForm=reactive(blankAfter()),afterF=reactive({range:null,store:savedMulti('afterF.store'),owner:savedMulti('afterF.owner'),site:savedMulti('afterF.site'),spu:savedMulti('afterF.spu'),sku:savedMulti('afterF.sku'),category:savedMulti('afterF.category'),subcategory:savedMulti('afterF.subcategory'),status:savedMulti('afterF.status')});
     const afterSubOptions=computed(()=>AFTER_ISSUES[afterForm.category]||[]),afterFilterSubOptions=computed(()=>afterF.category.length?[...new Set(afterF.category.flatMap(c=>AFTER_ISSUES[c]||[]))]:[...new Set(Object.values(AFTER_ISSUES).flat())]);
     const afterOrderOptions=computed(()=>{const m=new Map();for(const r of orderRows.value)if(canSeeStore(r.store)&&!m.has(r.companyOrder))m.set(r.companyOrder,r);return[...m.values()].sort((a,b)=>b.t-a.t);});
-    function fillAfterOrder(id){const r=afterOrderOptions.value.find(x=>x.companyOrder===id);if(!r)return;Object.assign(afterForm,{companyOrder:r.companyOrder,platformOrder:r.platformOrder,orderDate:r.ds,store:r.store,site:r.site,owner:r.owner,spu:r.spu,sku:r.sku,asin:r.asin,platformSku:r.platformSku});}
+    function fillAfterOrder(id){const r=afterOrderOptions.value.find(x=>x.companyOrder===id);if(!r)return;const m=orderProductMeta(r);Object.assign(afterForm,{companyOrder:r.companyOrder,platformOrder:r.platformOrder,orderDate:r.ds,store:r.store,site:r.site,owner:r.owner,spu:m.spu,sku:m.sku,asin:r.asin,platformSku:r.platformSku});}
     function compressAfterImage(file){return new Promise((resolve,reject)=>{if(!/^image\//.test(file.type))return reject(new Error('仅支持图片'));const rd=new FileReader();rd.onerror=reject;rd.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,1280/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);resolve(cv.toDataURL('image/jpeg',.72));};img.src=rd.result;};rd.readAsDataURL(file);});}
     async function onAfterImages(e){try{const files=[...(e.target.files||[])].slice(0,Math.max(0,4-afterImages.value.length));for(const f of files){const data=await compressAfterImage(f);if(data.length>700000)throw new Error(f.name+' 压缩后仍过大，请换更小的图片');afterImages.value.push({name:f.name,data});}}catch(err){ElementPlus.ElMessage.warning(err.message);}e.target.value='';}
     async function saveAfter(){if(!afterForm.companyOrder)return ElementPlus.ElMessage.warning('请选择或填写公司订单号');if(!afterForm.store||!canSeeStore(afterForm.store))return ElementPlus.ElMessage.warning('店铺不在当前账号授权范围内');const existing=afterForm.id?afterRows.value.find(x=>x.id===afterForm.id):null;if(existing&&!canEditAfter(existing))return ElementPlus.ElMessage.warning('只能修改本人登记且属于授权店铺的记录');if(!afterForm.category||!afterForm.subcategory)return ElementPlus.ElMessage.warning('请选择问题大类和子类');afterSaving.value=true;
@@ -3951,12 +3988,12 @@ const app = createApp({
     async function ensureStockInvLoaded(){if(!stockInvDate.value)stockInvDate.value=invCur.value||invPeriods.value.at(-1)?.d||'';if(stockInvDate.value)await loadInvPeriod(stockInvDate.value);}
     const stockInvAgg=computed(()=>stockInvDate.value&&invData.value[stockInvDate.value]?aggInv(invData.value[stockInvDate.value]):null);
     const stockInvMap=computed(()=>{const m=new Map();if(stockInvAgg.value)for(const a of stockInvAgg.value.values())m.set(canonId(a.sku),a);return m;});
-    const stockSalesMap=computed(()=>{const m=new Map(),[a,b]=stockCurDs.value,[pa,pb]=stockPrevDs.value,n=a?daysBetween(a,b)+1:0,pn=pa?daysBetween(pa,pb)+1:0;for(const r of orderRows.value){if(r.cancelled)continue;const k=r.site+'|'+r.sku;if(!m.has(k))m.set(k,{cur:0,prev:0});const x=m.get(k);if(a&&r.ds>=a&&r.ds<=b)x.cur+=+r.qty||0;if(pa&&r.ds>=pa&&r.ds<=pb)x.prev+=+r.qty||0;}for(const x of m.values()){x.cur=n?x.cur/n:0;x.prev=pn?x.prev/pn:0;}return m;});
+    const stockSalesMap=computed(()=>{const m=new Map(),[a,b]=stockCurDs.value,[pa,pb]=stockPrevDs.value,n=a?daysBetween(a,b)+1:0,pn=pa?daysBetween(pa,pb)+1:0;for(const r of orderRows.value){if(r.cancelled)continue;const meta=orderProductMeta(r),k=normSite(orderRowSite(r))+'|'+meta.sku;if(!m.has(k))m.set(k,{cur:0,prev:0});const x=m.get(k);if(a&&r.ds>=a&&r.ds<=b)x.cur+=+r.qty||0;if(pa&&r.ds>=pa&&r.ds<=pb)x.prev+=+r.qty||0;}for(const x of m.values()){x.cur=n?x.cur/n:0;x.prev=pn?x.prev/pn:0;}return m;});
     function stockSiteInv(a,site){return invSiteScope(a,site);}
     function stockout(date,daily,qty){if(!daily||daily<=0)return'—';return ds(addDays(dFromDs(date||ds(new Date())),Math.floor(qty/daily)));}
     function stockEnrich(r){
-      const spu=canonId(r.spu),master=spuMasterRows.value.find(x=>canonId(x.spu)===spu&&x.site===r.site)||spuMasterRows.value.find(x=>canonId(x.spu)===spu)||{},cat=spuCatMap.value[spu]||{},a=stockInvMap.value.get(canonId(r.sku)),ia=stockSiteInv(a,r.site),sales=stockSalesMap.value.get(r.site+'|'+r.sku)||{cur:0,prev:0},weighted=sales.cur*.6+sales.prev*.4,cost=+a?.cost||0,country=stockCountryOfSite(r.site);
-      const osA=+ia?.osA||0,osT=+ia?.osT||0,osR=+ia?.osR||0,osTtl=osA+osT,midA=+ia?.midA||0,midT=+ia?.midT||0,midR=+ia?.midR||0,midTtl=midA+midT,totA=osA+midA,totT=osT+midT,full=osTtl+midTtl,baseDate=stockInvDate.value||ds(new Date()),totalDays=(+r.purchaseDays||0)+(+r.prepareDays||0)+(+r.logisticsDays||0),months=STOCK_MONTHS.map(m=>+r[m]||0),yearQty=months.reduce((sum,v)=>sum+v,0),productName=prodMap.value[r.sku]||prodName(r.site,r.sku)||a?.name||'';
+      const spu=canonId(r.spu),master=spuMasterRows.value.find(x=>canonId(x.spu)===spu&&normSite(x.site)===normSite(r.site))||spuMasterRows.value.find(x=>canonId(x.spu)===spu&&!normSite(x.site))||{},cat=spuCatMap.value[spu]||{},a=stockInvMap.value.get(canonId(r.sku)),ia=stockSiteInv(a,r.site),sales=stockSalesMap.value.get(normSite(r.site)+'|'+canonId(r.sku))||{cur:0,prev:0},weighted=sales.cur*.6+sales.prev*.4,cost=+a?.cost||0,country=stockCountryOfSite(r.site);
+      const osA=+ia?.osA||0,osT=+ia?.osT||0,osR=+ia?.osR||0,osTtl=osA+osT,midA=+ia?.midA||0,midT=+ia?.midT||0,midR=+ia?.midR||0,midTtl=midA+midT,totA=osA+midA,totT=osT+midT,full=osTtl+midTtl,baseDate=stockInvDate.value||ds(new Date()),totalDays=(+r.purchaseDays||0)+(+r.prepareDays||0)+(+r.logisticsDays||0),months=STOCK_MONTHS.map(m=>+r[m]||0),yearQty=months.reduce((sum,v)=>sum+v,0),productName=prodMap.value[canonId(r.sku)]||prodName(r.site,r.sku)||a?.name||'';
       return Object.assign({},r,{spu,country,productName,cat1:master.cat1||cat.cat1||'未分类',cat2:master.cat2||cat.cat2||'未分类',cat3:master.cat3||cat.cat3||'未分类',pstatus:master.pstatus||'未设置',ptype:master.ptype||cat.ptype||'未设置',priceLimit:!!(invPlMap.value[r.sku]||invPlMap.value[canonId(r.sku)]),oversize:!!(invOsMap.value[r.sku]||invOsMap.value[canonId(r.sku)]),cost,companyDaily:+a?.daily||0,curDaily:sales.cur,prevDaily:sales.prev,weightedDaily:weighted,osA,osT,osR,osTtl,midA,midT,midR,midTtl,totA,totT,full,ttl:full,daysA:weighted?osA/weighted:0,daysT:weighted?osT/weighted:0,daysTtl:weighted?osTtl/weighted:0,daysFull:weighted?full/weighted:0,stockoutA:stockout(baseDate,weighted,osA),stockoutT:stockout(baseDate,weighted,osT),stockoutTtl:stockout(baseDate,weighted,osTtl),stockoutFull:stockout(baseDate,weighted,full),totalDays,arrival:ds(addDays(dFromDs(r.orderDate||ds(new Date())),totalDays)),months,yearQty,purchaseValue:yearQty*cost});
     }
     const stockAllEnriched=computed(()=>stockPlanRows.value.filter(r=>+r.year===+stockYear.value).map(stockEnrich));
@@ -3993,10 +4030,16 @@ const app = createApp({
     watch(adOrderFactRev,()=>{if(page.value==='keyword'||page.value==='search')scheduleTermChart();});
     watch(termType,()=>{termPg.page=1;scheduleTermChart();});
     // ===== 初始化 =====
-    // v6.0.4 首次升级：旧版本没有配置 dirty 标记，凡本机已有参数或维护资料都先保护，避免旧云配置再次覆盖。
-    if(!LS.get('erp4_config_guard_v1',false)){
-      const hasLocalConfig=!!_savedP||Object.keys(_orderP0||{}).length>0||[storeRows,skuMapRows,prodRows,spuMasterRows,invWhRows,invOsRows,invPlRows].some(r=>r.value.length>0);
-      if(hasLocalConfig&&!Number(LS.get('erp4_config_dirty_v',0)))markConfigDirty();LS.set('erp4_config_guard_v1',true);
+    // v6.0.6 角色感知配置同步：管理员保留首次升级保护；只读子账号清理旧版自动产生的配置阻断。
+    function prepareConfigSyncForRole(role){
+      if(role!=='admin'){
+        LS.set('erp4_config_dirty_v',0);LS.set('erp4_config_guard_v1',true);return;
+      }
+      if(!LS.get('erp4_config_guard_v1',false)){
+        const hasLocalConfig=!!_savedP||Object.keys(_orderP0||{}).length>0||[storeRows,skuMapRows,prodRows,spuMasterRows,invWhRows,invOsRows,invPlRows].some(r=>r.value.length>0);
+        if(hasLocalConfig&&!Number(LS.get('erp4_config_dirty_v',0)))markConfigDirty();
+        LS.set('erp4_config_guard_v1',true);
+      }
     }
 
     // ===== 数据备份、旧版迁移与恢复：Token 永不进入恢复包 =====
@@ -4034,7 +4077,7 @@ const app = createApp({
       window.addEventListener('beforeunload',e=>{if(importing.value||orderImporting.value||maintImporting.value||LS_PENDING.length){e.preventDefault();e.returnValue='导入数据仍在保存，请等待完成后再刷新或关闭';}});
       window.addEventListener('resize',()=>Object.values(CH).forEach(c=>c&&c.resize()));
       await syncUsersOnly();
-      if(session.value)await repoPull();
+      if(session.value){const current=users.value.find(u=>u.name===session.value.name);if(current){session.value={name:current.name,role:current.role};sessionStorage.setItem('erp4_session',JSON.stringify(session.value));}prepareConfigSyncForRole(session.value.role);await repoPull();}
       window.addEventListener('focus',()=>{if(session.value)repoPull();});window.setInterval(()=>{if(session.value)repoPull();},60000);
       await ensureInvLoaded();
       if(page.value==='stock-sku'||page.value==='stock-spu'||page.value==='stock-dash')await ensureStockInvLoaded();
@@ -4072,7 +4115,7 @@ const app = createApp({
       storeRows,skuMapRows,storeSite,storeImportText,skuMapImportText,storeImportMode,skuMapImportMode,maintImporting,maintPg,pagedSpuMasterRows,pagedProdRows,pagedSkuMapRows,pagedStoreRows,
       prodRows,prodImportText,prodImportMode,prodName,prodNames,saveProdRows,importProdRows,importProdText,delProdRow,clearProdRows,exportProdTemplate,exportProdRows,
       spuMasterRows,spuMasterImportText,spuMasterImportMode,saveSpuMasterRows,importSpuMasterRows,importSpuMasterText,delSpuMasterRow,clearSpuMasterRows,exportSpuMasterTemplate,exportSpuMasterRows,
-      alertSummary,spuMasterStatus,isKeyStatus,CHART_METRICS,dimChartSel,saveDimChartSel,drillStatusText,drawCharts,drawDimChart,drawTermChart,chartShowPrev,
+      alertSummary,spuMasterStatus,isKeyStatus,CHART_METRICS,dimChartSel,saveDimChartSel,drillStatusText,drillTypeText,drawCharts,drawDimChart,drawTermChart,chartShowPrev,
       saveStoreRows,importStoreRows,importStoreText,delStoreRow,clearStoreRows,exportStoreTemplate,exportStoreRows,
       saveSkuMapRows,importSkuMapRows,importSkuMapText,delSkuMapRow,clearSkuMapRows,exportSkuMapTemplate,exportSkuMapRows,onMaintFile,
       invWhRows,invWhText,invWhMode,saveInvWhRows,importInvWhRows,importInvWhText,delInvWhRow,clearInvWhRows,exportInvWhTemplate,exportInvWhRows,pagedInvWhRows,
