@@ -1,4 +1,4 @@
-const CACHE='amazon-erp-v4-6-0-7-static';
+const CACHE='amazon-erp-v4-6-0-8-static';
 const APP_SHELL='./index.html';
 self.addEventListener('install',event=>{self.skipWaiting();});
 self.addEventListener('activate',event=>{
